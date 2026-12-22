@@ -1,0 +1,853 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={An Energy Principle for Magnetized Plasmas at Any Amplitude},
+  pdfauthor={Dave Goel}
+}
+
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.2ex plus .4ex minus .2ex}{-.7em}{\normalfont\bfseries}}
+\makeatother
+\setlength{\emergencystretch}{2.5em}
+\dimen\footins=9.2in
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pt}{P}
+\newcommand{\Bo}{\mathbf B_0}
+\newcommand{\B}{\mathbf B}
+\newcommand{\X}{\mathbf X}
+\newcommand{\av}{\mathbf a}
+\newcommand{\vv}{\mathbf v}
+\newcommand{\xiv}{\boldsymbol\xi}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cR}{\mathcal R}
+
+\title[An Energy Principle for Magnetized Plasmas]{An Energy Principle for Magnetized Plasmas at Any Amplitude}
+\author{Dave Goel}
+\subjclass[2020]{Primary 76W05; Secondary 76E25, 35Q35, 85A30}
+\keywords{magnetohydrodynamics, energy principle, nonlinear stability, magnetized plasma, metastability, Parker instability, flux rope, solar corona}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25539583}{December 22, 2026, 18:43 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TCHGN.JHTPD}{mathpreprints.org/TCHGN.JHTPD}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+The energy principle of 1958 decides whether a magnetized plasma at rest is stable against infinitely small disturbances. It cannot tell whether a plasma that passes this test can still release energy when it is displaced far enough, a question raised by solar flares and by edge eruptions in fusion devices. We derive a criterion for displacements of any size in ideal magnetohydrodynamics. If the field lines close or end on conducting walls, the energy change is exactly a sum over single field lines, each with its own energy in the undisturbed total pressure. If no single line can lower its energy, no ideal motion of any size can release energy. For a layer whose field has one direction, vertical or horizontal, the criterion is exact, necessary as well as sufficient. For an atmosphere in such a horizontal field, with lines of any length, it extends Newcomb's criterion of 1961 from neighbouring heights to every pair of heights, and it shows that atmospheres which are linearly stable at every wavelength can still be displaced to states of lower energy. In a vertical field, stability at every amplitude can take more than 1.5 times the magnetic energy that linear stability takes. In axisymmetric simulations of a layer between the two limits weak kicks come back, while stronger ones release energy. For sheared fields anchored at both ends, as in the solar corona, we prove that a force-free field has the least magnetic energy for its boundary flux and footpoint connections if every field line is a shortest path between its ends, with length weighted by the field strength. It follows that a cylindrical force-free flux rope, uniform along its axis and tied at both ends of a rigid cylinder, with a twist whose magnitude does not increase outward, cannot release magnetic energy by any ideal motion, however large, if its field lines make at most half a turn.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/TCHGN.JHTPD}{mathpreprints.org/TCHGN.JHTPD} and \href{https://github.com/david44hello/paper_energy_principle_magnetized_plasmas/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-22, 18:43 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25539583}{doi:10.5281/zenodo.25539583} (latest \href{https://doi.org/10.5281/zenodo.25539582}{25539582}) \textperiodcentered{} \href{https://github.com/david44hello/paper_energy_principle_magnetized_plasmas/tree/v1}{GitHub v1} \textperiodcentered{} \href{https://mathpreprints.org/TCHGN.JHTPD/mv1/}{mv1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+
+\section{Introduction}\label{sec:intro}
+
+Solar flares, the edge eruptions of tokamaks and magnetic substorms release magnetic energy suddenly, after long quiet phases. The standard test for the linear stability of a static equilibrium of ideal magnetohydrodynamics (MHD) is the energy principle of Bernstein, Frieman, Kruskal and Kulsrud~\cite{Bernstein1958}: the second variation of the potential energy must not be negative for any small displacement. Within the linearized problem the principle is exact, but it speaks about infinitely small disturbances. It cannot exclude that a plasma which passes the test has states of lower energy at a finite distance. Such \emph{metastable} plasmas have been found in models of a single erupting flux tube~\cite{Cowley2003,Cowley2015,Ham2016} and in two-dimensional interchanges of a stratified atmosphere~\cite{Hosking2025}.
+
+What replaces the energy principle at finite amplitude? We ask for conditions under which an equilibrium is an absolute minimum of the potential energy among all states that ideal motion can reach. This is stability in the sense of energy: if the equilibrium is such a minimum, the kinetic energy of a disturbance of any size cannot exceed $E$, the kinetic energy at the start plus the excess of the potential energy over the equilibrium, for as long as a smooth ideal motion exists. The displacement itself need not stay small.
+
+\paragraph{Known results.} The description of finite displacements by a map of the plasma onto itself goes back to Newcomb~\cite{Newcomb1962}. Pfirsch and Sudan~\cite{PfirschSudan1993} used the exact energy for nonlinear instabilities of ideal MHD. Aly~\cite{Aly2012} wrote the energy change of an ideal gas exactly for displacements of any size. He proved that equilibria of constant total pressure whose field lines are tied to the wall are absolute minima, and so are certain sums of such an equilibrium and an unmagnetized one. Cowley \emph{et al.}~\cite{Cowley2015} computed the energy of one thin, strongly flattened tube that moves in the undisturbed total pressure of its surroundings, and estimated that the bending of the field around it is negligible; Ham \emph{et al.}~\cite{Ham2016} did so for tokamaks. These are models of one isolated tube. Hosking, Wasserman and Cowley~\cite{Hosking2025} showed that atmospheres with a horizontal field can be metastable against interchanges of straight tubes, found the states of lowest energy by solving an assignment problem, and obtained a lower bound on the energy available in three dimensions. Fan and Zhou~\cite{FanZhou2026} computed ground states of convective and interchange instabilities by restacking and Lagrangian relaxation. For small displacements the horizontal field was solved by Newcomb~\cite{Newcomb1961}, and a sufficient condition for a vertical field was given by Gough and Tayler~\cite{GoughTayler1966}. Another route to nonlinear stability uses conserved quantities in the Eulerian picture; it is reviewed in~\cite{Holm1985}, and~\cite{Andreussi2013} compares it with the Lagrangian one for MHD. We are not aware of an earlier condition that is necessary and sufficient for three-dimensional ideal displacements of any size, for the two straight geometries treated here.
+
+\paragraph{This paper.} Section~\ref{sec:lines} writes the energy change, when the field lines close or end on walls, exactly as a sum over field lines; each term contains the work of that line against the total pressure of the equilibrium. So the energy of a single line gives a sufficient test for the whole plasma: if no line can lower its energy, no motion can (Theorem~\ref{thm:A}). Section~\ref{sec:onedir} proves the converse for fields of one direction: vertical fields between plates and horizontal fields in a periodic layer (Theorem~\ref{thm:C}). Section~\ref{sec:horizontal} turns this into an explicit criterion for atmospheres in a horizontal field (Theorem~\ref{thm:parcel}) and works out the isothermal case. Section~\ref{sec:vertical} treats convection in a vertical field, and gives an explicit layer, checked with fractions, in which stability at every amplitude takes more than $1.5$ times the magnetic energy that linear stability takes (Proposition~\ref{prop:example}). It also shows how to prove stability at every amplitude with one function of two variables; for the same layer a polynomial with ten integer coefficients is enough (Proposition~\ref{prop:upper}). Axisymmetric simulations show the release of energy after a finite kick. Section~\ref{sec:sheared} turns to curved and sheared fields. There the condition need not be necessary, as an example shows, but three sufficient conditions are simple enough to use: a test on pairs of points (Theorem~\ref{thm:pointwise}), a theorem on shortest paths with its application to twisted flux ropes (Theorems~\ref{thm:short} and~\ref{thm:halfturn}), and a limit on the travel time of Alfv\'en waves (Theorem~\ref{thm:travel}). Section~\ref{sec:scope} says what the results do not cover. A few letters are used twice, and each is defined where it appears: $\theta$ is a temperature gradient in Section~\ref{sec:vertical} and the twist of a rope in Section~\ref{sec:sheared}; $S$, $K$, $U$ and $\tau$ also change their meaning between sections and appendices.
+
+\section{The energy change as a sum over field lines}\label{sec:lines}
+
+\paragraph{Setting.} The plasma fills a bounded region $D$ with rigid, perfectly conducting walls; $D$ may be periodic in some directions. We use units with $\mu_0=1$. The equilibrium is at rest, with smooth magnetic field $\Bo\neq0$, pressure $p_0>0$, density $\rho_0>0$, entropy $s_0$ and gravitational potential $\Phi$, and
+\begin{equation}\label{eq:eq}
+\nabla\Pt-(\Bo\cdot\nabla)\Bo+\rho_0\nabla\Phi=0,\qquad \Pt=p_0+\tfrac12|\Bo|^2,\qquad\nabla\cdot\Bo=0 .
+\end{equation}
+$\Pt$ is the total pressure. The gas has internal energy $e(1/\rho,s)$ per unit mass, twice continuously differentiable, with $p=-\partial e/\partial(1/\rho)>0$ and $e$ convex in $1/\rho$. For an ideal gas with adiabatic index $\gamma>1$, $\rho e=p/(\gamma-1)$ and $p/\rho^\gamma$ depends on $s$ only.
+
+Ideal motion carries the plasma element at $\av$ to $\X(\av)$. The map $\X$ is a diffeomorphism of $D$ onto $D$, smooth up to the walls, with $J=\det\nabla\X>0$. At a wall the field is either tangent, or the wall holds the ends of the field lines, so that $\X$ is the identity there. Finally, $\X$ can be reached from the identity through a family of such maps, smooth in $(t,\av)$ for $0\le t\le1$, \emph{all} of which satisfy the same wall conditions. Mass, entropy and flux are conserved, hence at the point $\X(\av)$
+\begin{equation}\label{eq:frozen}
+\rho=\frac{\rho_0}J,\qquad s=s_0,\qquad \B=\frac{\vv}{J},\qquad\vv=(\Bo\cdot\nabla)\X .
+\end{equation}
+We call such maps admissible. The potential energy is
+\begin{equation}\label{eq:W}
+W[\X]=\int_D\Big[\rho_0\,e\Big(\frac J{\rho_0},s_0\Big)+\rho_0\Phi(\X)+\frac{|\vv|^2}{2J}\Big]\dd\av ,
+\end{equation}
+and the sum of $W$ and the kinetic energy is constant in time. Let $\id$ denote the equilibrium.
+
+For a point $\av$, a position $\mathbf x$, a vector $\vv$ and a number $J>0$ define
+\begin{equation}\label{eq:w}
+w(\av;\mathbf x,\vv,J)=\rho_0\Big[e\Big(\frac J{\rho_0},s_0\Big)-e\Big(\frac1{\rho_0},s_0\Big)\Big]+\rho_0[\Phi(\mathbf x)-\Phi(\av)]+\frac12\Big(\frac{|\vv|^2}J-|\Bo|^2\Big)+\Pt(\mathbf x)J-\Pt(\av),
+\end{equation}
+with $\rho_0$, $s_0$, $\Bo$ taken at $\av$.
+
+\begin{lemma}\label{lem:exact}
+For every admissible $\X$, $W[\X]-W[\id]=\int_Dw(\av;\X,\vv,J)\dd\av$.
+\end{lemma}
+\begin{proof}
+The terms with $\Pt$ add nothing: $\X$ maps $D$ onto $D$, so $\int_D\Pt(\X)J\dd\av=\int_D\Pt(\mathbf x)\dd\mathbf x$.
+\end{proof}
+
+For an ideal gas in uniform gravity this is, in other variables and up to the zero integral that the proof uses, Aly's Eq.~(45)~\cite{Aly2012}. The form~\eqref{eq:w} has a useful property: it contains derivatives of $\X$ only along the field lines and through $J$. Let $C$ be a field line with arc length $l$ that closes or runs from wall to wall, and let $\dd\Psi$ be the magnetic flux of a thin bundle around it, so that $\dd\av=\dd\Psi\dd l/|\Bo|$. For a curve $\X:C\to D$ and a function $J>0$ on $C$ put
+\begin{equation}\label{eq:F}
+F_C[\X,J]=\int_Cw\Big(\av;\X,|\Bo|\frac{\dd\X}{\dd l},J\Big)\frac{\dd l}{|\Bo|} .
+\end{equation}
+We admit smooth or piecewise smooth curves that can be deformed into $C$ in the closure of $D$, with fixed ends if $C$ ends on walls, and piecewise smooth $J$ that are bounded and bounded away from zero. If all lines close or end on walls, Lemma~\ref{lem:exact} reads
+\begin{equation}\label{eq:sum}
+W[\X]-W[\id]=\int F_C\big[\X|_C,J|_C\big]\dd\Psi .
+\end{equation}
+Here $\dd\Psi=|\Bo\cdot\mathbf n|\dd S$ on the part of the wall where lines enter. For closed lines the integral stands for $\int F_{C(\av)}\,\dd\av/\tau(\av)$ over the region they fill, where $\tau(\av)=\oint\dd l/|\Bo|$, taken once around the line through $\av$, is its least positive period; the flow of the divergence-free field $\Bo$ preserves volume, and averaging over each closed orbit gives the identity.
+
+Equation~\eqref{eq:sum} is an equality for displacements of any size. $F_C$ is the change of energy, per unit flux, of one thin tube, including the work $\Pt(\X)J-\Pt(\av)$ against the \emph{undisturbed} total pressure. In an actual displacement $J$ is fixed by the motion of the neighbouring lines, and all curves together must come from one map $\X$. In the problem of a single line we drop these conditions and let $J$ vary freely. This enlarges the class of competitors, so it can only lower the infimum:
+
+\begin{theorem}\label{thm:A}
+Suppose that all field lines close or end on walls and that $F_C[\X,J]\ge0$ for every line $C$, every admitted curve $\X$ and every $J>0$. Then $W[\X]\ge W[\id]$ for every admissible $\X$. If $F_C$ can be negative, the energy that ideal motion can release is still at most $\int\sup(-F_C)\dd\Psi$ (an upper integral, if the supremum is not a measurable function of the line).
+\end{theorem}
+
+At the identity $F_C$ is stationary: the derivative with respect to $J$ is $-p_0-\frac12|\Bo|^2+\Pt=0$, and the variation of $\X$ gives~\eqref{eq:eq} after an integration by parts along the line. At a minimum over $J$ in the interior, $p+\frac12|\B|^2=\Pt(\X)$: the tube is in pressure balance with the undisturbed surroundings. Models of single tubes assume this balance~\cite{Cowley2015}; here it is the best case for the release of energy. A negative $F_C$ does not yet mean that the plasma can release energy. That needs a separate construction, which is the subject of the next section.
+
+\section{Straight fields: the criterion is exact}\label{sec:onedir}
+
+Is the condition of Theorem~\ref{thm:A} necessary? A single line that can lower its energy is useful only if a bundle of finite flux can follow it without disturbing the rest too much. For a field of one direction in a layer this is always possible. Use coordinates $(l,q,y)$ with $l$ along the field, $\Bo=B(q,y)\,\mathbf e_l$ and $B>0$, and let $\Phi$, $\Pt$ and $\rho_0$ depend on the height only. We consider two cases:
+\begin{itemize}[nosep,leftmargin=*]
+\item \emph{vertical field}: $l$ is the height, $0\le l\le H$, the ends of the lines are fixed, and $q$, $y$ are periodic;
+\item \emph{horizontal field}: $q$ is the height, between two plates, and $l$ and $y$ are periodic, $l$ with period $L$.
+\end{itemize}
+
+\begin{theorem}\label{thm:C}
+In these two cases $W[\X]\ge W[\id]$ for every admissible $\X$ if and only if $F_C[\X,J]\ge0$ for every line $C$, every admitted curve $\X$ and every $J>0$. If the condition fails, states of lower energy can be reached through admissible states whose energy exceeds $W[\id]$ by as little as we like.
+\end{theorem}
+
+The proof is in Appendix~\ref{app:ribbon}. A flat ribbon around the line is carried along a curve of negative energy, and the plasma beside it closes in. The ribbon is thin across its flat side, so the surroundings are hardly displaced; the bending of the field around it costs energy of higher order. The construction works because the transition between the ribbon and its surroundings can be made constant along the field lines. In a curved or sheared field this is not possible in general, and Section~\ref{sec:sheared} gives an example in which the converse is false.
+
+The second statement says that the energy barrier on the way to a lower state tends to zero with the flux that is displaced. The energy gained tends to zero as well, so there is no such statement for a given finite release. And it concerns the energy of states, not motions: the gradients of the displacement need not be small on this path, and a plasma that starts near the equilibrium need not follow it.
+
+\paragraph{Small displacements.} The second variation of $F_C$ decides linear stability, in the sense of the energy principle, in the same way. If it is non-negative for all lines, so is the second variation of $W$, by~\eqref{eq:sum} and because $F_C$ is stationary at the identity. Conversely, let it be negative for some variation of one line. The component of the variation along $y$ only adds bending energy, so we may drop it. Let $(U_l,U_q,j)$ be the rest, $j$ being the variation of $J$, let $A(q,y)$ be a smooth envelope concentrated near the line, $k=2\pi n/L_y$ with the period $L_y$ in $y$, and take
+\begin{equation}
+\xi_l=AU_l\cos ky,\qquad\xi_q=AU_q\cos ky,\qquad\xi_y=\frac1k\big[Aj-\partial_l(AU_l)-\partial_q(AU_q)\big]\sin ky .
+\end{equation}
+Then $\nabla\cdot\xiv=Aj\cos ky+O(1/k)$ and $\partial_l\xi_y=O(1/k)$. As $n\to\infty$ the second variation of $W$ tends to half the sum of the second variations of the lines, weighted by $A^2$, and this is negative if the envelope is narrow. (At fixed ends $U$ and $j$ are first cut off in thin layers; at horizontal plates one localizes in the interior.) So linear stability against all wavelengths across the field means that the second variation of $F_C$ is nowhere negative. That short wavelengths are the most dangerous ones is well known~\cite{Newcomb1961,MorenoInsertis1989}.
+
+\section{An atmosphere in a horizontal field}\label{sec:horizontal}
+
+Consider a layer $0\le z\le H$ with constant gravity $g>0$, periodic in $x$ and $y$, between plates. The field $\Bo(z)$ is horizontal; its strength and also its direction may change with height. Then $\Pt'(z)=-\rho_0g$. This is the setting of the magnetic buoyancy instabilities of Newcomb~\cite{Newcomb1961} and Parker~\cite{Parker1966}.
+
+\subsection{The criterion}
+
+For gas from height $a$ let $p_a(z)$ be the pressure it has at height $z$ along its own isentropic hydrostatic profile. For an ideal gas
+\begin{equation}\label{eq:pa}
+p_a(z)=p_0(a)\Big[1-\frac{\gamma-1}\gamma\,\frac{\rho_0(a)\,g\,(z-a)}{p_0(a)}\Big]_+^{\gamma/(\gamma-1)},
+\end{equation}
+where $[\cdot]_+$ is the positive part. The pressure vanishes at the height where the enthalpy of the gas is used up; there the moved gas is a limit of vanishing density.
+
+\begin{theorem}\label{thm:parcel}
+Let the gas be ideal with $\gamma>1$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If
+\begin{equation}\label{eq:G}
+p_a(z)+\tfrac12B_0(a)^2\ \le\ \Pt(z)\qquad\text{for all heights }a,z\in[0,H],
+\end{equation}
+then $W[\X]\ge W[\id]$ for every admissible $\X$, whatever the periods.
+\item If the field has one direction, along $x$, and \eqref{eq:G} fails for some pair of heights, then for every sufficiently long period $L$ in $x$ there are admissible states with $W<W[\id]$.
+\end{enumerate}
+\end{theorem}
+
+In words: move gas from height $a$ to height $z$ with its field strength kept. In a field of one direction the layer is an absolute minimum for every length if and only if the total pressure of the moved gas never exceeds that of its new surroundings. Linear theory compares neighbouring heights; the full criterion compares every pair, as the parcel test for moist air does.
+
+\begin{proof}
+For $\av=(x,y,a)$ put
+\begin{equation}\label{eq:V}
+V(a;z,J)=\rho_0\Big[e\Big(\frac J{\rho_0},s_0\Big)-e\Big(\frac1{\rho_0},s_0\Big)\Big]+\rho_0g(z-a)+\big(\Pt(z)-\tfrac12B_0(a)^2\big)J-p_0(a).
+\end{equation}
+Completing the square in \eqref{eq:w} gives $w-\Bo\cdot(\vv-\Bo)=|\vv-J\Bo|^2/(2J)+V$. The displacement $\xiv=\X-\av$ is periodic in $x$ and $y$, and $\Bo$ is horizontal and depends on $z$ only. So $\int_D\Bo\cdot(\Bo\cdot\nabla)\xiv\dd\av=0$, layer by layer, and with $\vv/J=\B$ Lemma~\ref{lem:exact} becomes
+\begin{equation}\label{eq:E}
+W[\X]-W[\id]=\int_D\Big\{V(a;X_z,J)+\frac J2\,\big|\B(\X(\av))-\Bo(\av)\big|^2\Big\}\dd\av .
+\end{equation}
+The second term is the square in Aly's formula~\cite{Aly2012}. No field line has to close.
+
+Next, \eqref{eq:G} is equivalent to $V\ge0$ for all $a$, $z$ and $J>0$. Let $h(p)$ be the enthalpy per unit mass at entropy $s_0(a)$, so that $h(p_a(z))=h(p_0(a))-g(z-a)$ as long as this is positive, and let $Q=\Pt(z)-\frac12B_0(a)^2$. If $Q>0$, $V$ is smallest where the gas has the pressure $Q$, and there $V=\rho_0[h(Q)-h(p_0(a))+g(z-a)]$. This is non-negative if and only if $Q\ge p_a(z)$. If $Q<0$, $V\to-\infty$ as $J\to\infty$. If $Q=0$, the infimum is the limit $J\to\infty$, which is $\rho_0[g(z-a)-h(p_0(a))]$; it is non-negative if and only if $p_a(z)=0$. This proves (a).
+
+For (b), $V(a;z,J_*)<0$ for some $J_*$; by continuity we may take $a$ and $z$ in the interior. Let $B=B_0(a)$. We bend a long line so that a small part of it lies at height $z$. Fix a length $d$ and a small number $m$. On the label interval $[0,L]$ take four pieces: a leg of length $d$ that rises linearly from $a$ to $z$ with $x'=1$, $J=1$; a plateau of length $mL$ at height $z$ with $x'=J=J_*$; a leg down of length $d$ with $x'=1$, $J=1$; and a rest of length $R=(1-m)L-2d$ at height $a$ with $J=1$ and $x'=1+mL(1-J_*)/R$. Then $x(L)-x(0)=L$. By the completed square,
+\begin{equation}\label{eq:line}
+\frac{B\,F_C}L=m\,V(a;z,J_*)+\frac{B^2}2\,\frac{m^2(1-J_*)^2}{1-m-2d/L}+\frac{C_d}L,
+\end{equation}
+where $C_d$ is the energy of the two legs and does not depend on $L$. Choose $m$ so small that $x'>0$ and the sum of the first two terms is negative for large $L$; then the right side is negative for every sufficiently large $L$, and it stays negative when the corners are smoothed. Theorem~\ref{thm:C} gives the admissible states.
+\end{proof}
+
+The gas on the plateau keeps its field strength although nothing forces it to. Under ideal motion $B/\rho$ changes in proportion to the stretching of the line. On a long line gas can flow along the field, so the stretching can be chosen, and by~\eqref{eq:E} the choice $x'=J$, which keeps the field strength, is the cheapest one. In two-dimensional interchanges of straight tubes there is no stretching, $B/\rho$ is kept, and the criterion is a different one~\cite{Hosking2025}.
+
+\paragraph{Small displacements.} $V$ and its first derivatives vanish at $z=a$, $J=1$, and its second derivatives there are $V_{zz}=-g\rho_0'$, $V_{zJ}=-\rho_0g$, $V_{JJ}=\gamma p_0$. They form a non-negative matrix if and only if $-\rho_0'\ge\rho_0^2g/(\gamma p_0)$. For a field of one direction this is Newcomb's criterion~\cite{Newcomb1961} for long waves along the field and short waves across it, and Theorem~\ref{thm:parcel} is its extension to all amplitudes.
+
+\paragraph{Relation to the one-tube model.} Cowley \emph{et al.}~\cite{Cowley2015} found the field strength $B_{\rm in}$ in a displaced tube from the pressure balance, $\frac12B_{\rm in}^2=\Pt(z)-p$, with the pressure $p$ of gas that is isothermal along the tube. With the isentropic pressure $p_a(z)$ in its place, and where the balance is possible, \eqref{eq:G} says $B_{\rm in}\ge B_0(a)$. Christodoulou \emph{et al.}~\cite{Christodoulou2003} used displaced strands with flow along the field to recover Newcomb's criterion.
+
+\begin{remark}\label{rem:tubes}
+If the field has one direction, Theorem~\ref{thm:parcel} and its proof also hold for $\Bo=B(y,z)\,\mathbf e_x$ with $\Pt$ and $\rho_0$ functions of $z$: any arrangement of parallel horizontal tubes in pressure balance. The criterion then compares every source point $(y,a)$ with every height $z$.
+\end{remark}
+
+\subsection{The isothermal atmosphere}
+
+Let $p_0$, $\rho_0$ and $B_0^2$ fall as $e^{-z}$, with height in units of the scale height, and let $b=B_0^2/(2p_0)>0$ be constant. This is Parker's atmosphere~\cite{Parker1966} without cosmic rays. Newcomb's criterion is $\gamma\ge1+b$: then linear theory finds no instability at any wavelength.
+
+\begin{corollary}\label{cor:thick}
+Let $T=\ln\frac{1+b}b$, $c=(1+b)T$ and $\gamma_*=c/(c-1)$. Then $c>1$ and $\gamma_*>1+b$. A layer of thickness $H$ in a field of one direction is an absolute energy minimum for every length if and only if $H\le H_c$, where
+\begin{itemize}[nosep,leftmargin=*]
+\item $H_c=0$ if $\gamma\le1+b$;
+\item $H_c$ is the only zero in $(0,T)$ of $U(h)=\frac\gamma{\gamma-1}\big[\big((1+b)e^{-h}-b\big)^{(\gamma-1)/\gamma}-1\big]+(1+b)h$ if $1+b<\gamma<\gamma_*$;
+\item $H_c=T$ if $\gamma\ge\gamma_*$.
+\end{itemize}
+\end{corollary}
+\begin{proof}
+With $h=z-a$, the infimum of $V/p_0(a)$ over $J$ is $U(h)$ for $h<T$, $U(T)=c-\gamma/(\gamma-1)$ for $h=T$, and $-\infty$ for $h>T$. The derivative $U'(h)$ has the sign of $q(t)=(1+b)t-b-t^\gamma$ at $t=e^{-h}$. The function $q$ is strictly concave, $q(1)=0$ and $q'(1)=1+b-\gamma$. If $\gamma>1+b$, then $q<0$ for $t>1$, so $U$ is positive for $h<0$. On $b/(1+b)<t<1$ it has exactly one zero, so $U$ rises from $0$ to a maximum and then falls to $U(T)$, which is non-negative if and only if $\gamma\ge\gamma_*$. If $\gamma=1+b$, then $q<0$ for $t\neq1$ and $U<0$ for small $h>0$. If $\gamma<1+b$, $U''(0)<0$. The inequalities $x/(1+x)<\ln(1+x)<x$ with $x=1/b$ give $c>1$ and $\gamma_*>1+b$.
+\end{proof}
+
+At $\gamma=1+b$ the linear criterion for long wavelengths is just met, and layers of every thickness fail the full test. Table~\ref{tab:thick} gives $H_c$ for some cases. For $\gamma=1.4$ and $b=0.3$ a layer thicker than $0.585$ scale heights can release energy, if the field lines are long enough, although it is linearly stable at every wavelength. Just above $H_c$ the curves that we found need very long lines: for these $\gamma$ and $b$, lines of $6200$ scale heights suffice at $1.1\,H_c$ and lines of $122$ at $2H_c$ (a numerical result, evaluated in interval arithmetic). We do not know whether much shorter lines suffice.
+
+\begin{table}[ht]
+\centering
+\caption{Critical thickness $H_c$, in scale heights, of an isothermal layer in a horizontal field. All entries are linearly stable at every wavelength; a dash means $\gamma\le1+b$. The last row is $T=\ln((1+b)/b)$, the largest value possible.}\label{tab:thick}\medskip
+\begin{tabular}{lcccccc}
+\toprule
+$b=B_0^2/2p_0$ & $0.01$ & $0.1$ & $0.19$ & $0.3$ & $0.39$ & $0.6$\\
+\midrule
+$\gamma=1.2$ & $4.602$ & $1.509$ & $0.127$ & -- & -- & --\\
+$\gamma=1.4$ & $4.615$ & $2.286$ & $1.388$ & $0.585$ & $0.054$ & --\\
+$\gamma=5/3$ & $4.615$ & $2.398$ & $1.792$ & $1.250$ & $0.882$ & $0.187$\\
+\midrule
+$T$ & $4.615$ & $2.398$ & $1.835$ & $1.466$ & $1.271$ & $0.981$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How long must the field lines be?}
+
+Theorem~\ref{thm:parcel} is about stability for \emph{every} length of the lines. For the isothermal atmosphere the critical length of linear theory can be calculated exactly, and a family of test curves gives an upper bound for the critical length at finite amplitude. To second order in a displacement $(\xi,\zeta)$ along and across the field, and in $j=J-1$, the integrand of $F_C$ is, up to a positive factor and the derivative $2b\xi'$,
+\begin{equation}
+\Big(\frac\gamma2+b\Big)j^2+(1+b)\Big(\frac{\zeta^2}2-\zeta j\Big)+b\,(\xi'^2+\zeta'^2-2\xi'j).
+\end{equation}
+For a wave $e^{ikl}$ with $k\neq0$ the best choices are $\xi'=j$ and $j=(1+b)\zeta/\gamma$, which leave $\big[\frac{1+b}2\big(1-\frac{1+b}\gamma\big)+bk^2\big]\zeta^2$. For $k=0$ the mean of $\xi'$ vanishes, and what is left is $\frac{1+b}2\big(1-\frac{1+b}{\gamma+2b}\big)\zeta^2$, which is positive if $\gamma>1$. So linear instability needs lines longer than
+\begin{equation}\label{eq:Llin}
+L_{\rm lin}=2\pi\Big[\frac{2b}{(1+b)\big(\frac{1+b}\gamma-1\big)}\Big]^{1/2}\quad(\gamma<1+b),
+\end{equation}
+and does not occur for $\gamma\ge1+b$. At finite amplitude shorter lines can suffice.
+
+\begin{proposition}\label{prop:drain}
+Consider the isothermal atmosphere in a field of one direction, without an upper plate, and a line more than $\ln(1+b)/(\gamma-1)$ above the lower plate. The displacements considered are the identity above some height. Let $\kappa=(\gamma-1)/\gamma$ and, with heights $Z$ measured from the line and pressures in units of the gas pressure on it,
+\begin{equation}
+p_c(Z)=\big[1+c-\kappa(1+b)Z\big]_+^{1/\kappa},\qquad\beta(Z)=(1+b)e^{-Z}-p_c(Z),\qquad c>c_*=b-\tfrac{1+b}\gamma\ln(1+b).
+\end{equation}
+Let $Z_1$ be the largest zero of $\beta$, and
+\begin{equation}\label{eq:Fopen}
+\mathcal L(c)=2\sqrt b\int_{Z_1}^\infty p_c^{1/\gamma}\beta^{-1/2}\dd Z,\qquad F(c)=\Big(\frac c\kappa-2b\Big)\mathcal L(c)+4\sqrt b\int_{Z_1}^\infty\beta^{1/2}\dd Z .
+\end{equation}
+$\mathcal L$ decreases strictly with $c$, from infinity at $c_*$, and $F$ has exactly one zero $c_0$. For every period $L>L_*=\mathcal L(c_0)$ of the field lines there are states of lower energy. In particular, for every $b>0$ and every $\gamma>1$ sufficiently long lines can release energy.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:drain}. In the test curve all the mass is assigned to the lower parts of two vertical legs, where it is in hydrostatic balance, and the empty upper parts rise without limit. The number $\mathcal L(c)$ is not a geometric length: it is the length of the original line that supplies the gas of the two legs. $F(c)$ is the energy $F_C$ in units of $p_0/|\Bo|$ on the original line. Table~\ref{tab:length} compares $L_{\rm lin}$ with $L_*$, computed with Gauss quadrature and confirmed in $25$-digit arithmetic. For $\gamma=5/3$ and $b=1$ lines of $7.3$ scale heights can release energy, while linear instability needs $14.05$. For $\gamma=5/3$ and $b=0.3$ there is no linear instability at all, and $10.5$ scale heights suffice. Figure~\ref{fig:horizontal} shows both effects. $L_*$ is an upper bound for the true critical length. Other curves can do slightly better: for $\gamma=5/3$ and $b=3$ a closed loop of finite height, with an almost empty upper part, has negative energy at $L=5.63$, while $L_*=5.80$. (This is a numerical result: a polygon of $64$ pieces with constant $J$ on each, found by a search and evaluated in interval arithmetic. Once a curve with $F<0$ exists for a period, longer periods have one too: stretch the horizontal coordinate and the labels by the same factor $\lambda\ge1$, and the energy is at most $\lambda$ times the old one.) Where $L_{\rm lin}<L_*$, as for $\gamma=1.2$ and $b=3$, linear theory gives the better bound.
+
+If the gas is held at a fixed temperature, as by rapid exchange of heat with a large reservoir, the free energy takes the place of the internal energy. This is the case $\gamma=1$, with $-\ln J$ in place of $(J^{1-\gamma}-1)/(\gamma-1)$. For such a gas Mouschovias~\cite{Mouschovias1974} computed equilibria of lower energy, in which the gas has run down along the field lines of an unstable atmosphere. The integrals are then Beta functions, $F(c)=c\,\mathcal L(c)$, and
+\begin{equation}\label{eq:Lone}
+L_*=\frac{2\,(1+b)^{(1+b)/(2b)}}{\sqrt b}\;\mathrm B\Big(1+\frac1{2b},\frac12\Big)\qquad(\gamma=1).
+\end{equation}
+The original line must lie high enough above the lower plate; the height needed grows with $L$ like $2\ln(L/L_*)$. At $b=1$ $L_*$ equals the linear length, $2\pi$; at $b=0.3$ it is $7.33$, against $7.79$ in linear theory.
+
+\begin{table}[ht]
+\centering
+\caption{Length of the field lines, in scale heights, above which an unbounded isothermal atmosphere can release energy: linear theory, $L_{\rm lin}$, and the open loops of Proposition~\ref{prop:drain}, $L_*$. ``None'' means linear stability at every wavelength.}\label{tab:length}\medskip
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$\gamma=1.2$} & \multicolumn{2}{c}{$\gamma=1.4$} & \multicolumn{2}{c}{$\gamma=5/3$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$b$ & $L_{\rm lin}$ & $L_*$ & $L_{\rm lin}$ & $L_*$ & $L_{\rm lin}$ & $L_*$\\
+\midrule
+$0.3$ & $14.79$ & $8.79$ & none & $9.71$ & none & $10.46$\\
+$0.6$ & $9.42$ & $7.43$ & $14.40$ & $7.90$ & none & $8.33$\\
+$1$ & $7.70$ & $6.68$ & $9.60$ & $6.98$ & $14.05$ & $7.27$\\
+$2$ & $5.92$ & $5.87$ & $6.79$ & $6.05$ & $8.11$ & $6.25$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_horizontal.pdf}
+\caption{Isothermal atmosphere in a horizontal field. (a) Critical thickness $H_c$ of Corollary~\ref{cor:thick}: thicker layers can release energy if the field lines are long enough. The circles at $b=\gamma-1$ mark the marginal condition of linear theory for long waves: to their left a layer of any thickness is linearly stable at every wavelength, to their right long waves can be unstable. The dotted curve is the upper limit of $H_c$. (b) Length of the field lines above which an unbounded atmosphere can release energy: linear theory~\eqref{eq:Llin}, dashed, and the open loops of Proposition~\ref{prop:drain}, solid. Left of the dotted line linear theory finds no instability at any length.}\label{fig:horizontal}
+\end{figure}
+
+\section{Convection in a vertical field}\label{sec:vertical}
+
+A vertical field can suppress convection, an important ingredient of sunspot models~\cite{Rempel2011}. How strong must it be, if heat flow is ignored and disturbances of any size are allowed? Take an ideal gas in hydrostatic balance under constant gravity, with smooth $p_0(z)>0$ and $\rho_0(z)>0$ in a layer of height one, a uniform vertical field $B$, and rigid plates at $z=0$ and $1$ that hold the field lines. Without the field the layer may be convectively unstable. By Theorem~\ref{thm:C} the layer is an absolute energy minimum if and only if for every continuous, piecewise smooth height profile $Z(z)$ with $0\le Z\le1$, $Z(0)=0$, $Z(1)=1$ and every $J(z)>0$
+\begin{equation}\label{eq:vert}
+\int_0^1\Big\{\frac{p_0}{\gamma-1}\big(J^{1-\gamma}-1\big)+\rho_0g(Z-z)+\frac{B^2}2\Big(\frac{Z'^2}J-1\Big)+\Pt(Z)J-\Pt(z)\Big\}\dd z\ \ge\ 0 .
+\end{equation}
+Since $\Pt=p_0+\frac12B^2$ and $\int_0^1Z'\dd z=1$, the left side is $I_0[Z,J]+B^2M[Z,J]$, where $I_0$ is its value for $B=0$ and
+\begin{equation}
+M[Z,J]=\frac12\int_0^1\frac{(Z'-J)^2}J\dd z\ \ge\ 0 .
+\end{equation}
+Integration by parts and $\int p_0(Z)Z'\dd z=\int p_0(z)\dd z$, which holds for folded profiles too, give
+\begin{equation}\label{eq:Izero}
+I_0=\int_0^1\big\{p_0(z)f(J)+[p_0(Z)-p_0(z)](J-Z')\big\}\dd z,\qquad f(J)=\frac{J^{1-\gamma}-1}{\gamma-1}+J-1\ \ge\ 0 .
+\end{equation}
+If $M=0$, then $J=Z'$ and $I_0\ge0$. So there is a sharp full threshold,
+\begin{equation}\label{eq:full}
+B_{\rm full}^2=\sup\Big\{\frac{-I_0[Z,J]}{M[Z,J]}:\ I_0[Z,J]<0\Big\}\qquad(0\text{ if there is no such profile}),
+\end{equation}
+above which the layer passes the test and below which it fails. For a single profile the energy is a linear function of $B^2$, and $-I_0/M$ is the value that suppresses this profile. So every profile with $I_0<0$ gives a lower bound for $B_{\rm full}^2$. The supremum is finite. Indeed, let $I_0<0$ and $E=\int p_0f(J)\dd z$. The form~\eqref{eq:vert} of $I_0$ bounds $\int J\dd z$, because $p_0$ is bounded below. By the Cauchy--Schwarz inequality $\int|J-Z'|\le C\sqrt M$, and since $f(J)\ge\frac12(J-1)^2/(1+|J-1|)$, see Section~\ref{sec:pairs}, $\big(\int|J-1|\big)^2\le\int\frac{(J-1)^2}{1+|J-1|}\int(1+|J-1|)\le CE$. So $|Z-z|\le C(\sqrt E+\sqrt M)$, and \eqref{eq:Izero} gives $I_0\ge E-C(\sqrt E+\sqrt M)\sqrt M\ge-C'M$.
+
+Linear stability belongs to the second variation. With $Z=z+u$, $J=1+j$ and $s=B^2$ it is $\frac12\int\{\gamma p_0j^2-2\rho_0guj-g\rho_0'u^2+s(u'-j)^2\}\dd z$, and the best $j=(\rho_0gu+su')/(\gamma p_0+s)$ gives, for all $u$ with $u(0)=u(1)=0$,
+\begin{equation}\label{eq:quad}
+\frac12\int_0^1\big[A\,(u'-ku)^2-Nu^2\big]\dd z,\qquad A=\frac{s\gamma p_0}{s+\gamma p_0},\quad k=\frac{\rho_0g}{\gamma p_0},\quad N=g\rho_0'+\frac{\rho_0^2g^2}{\gamma p_0} .
+\end{equation}
+Since $\partial A/\partial s=(\gamma p_0)^2/(s+\gamma p_0)^2>0$, there is a threshold $B_{\rm lin}^2\le B_{\rm full}^2$, above which the layer is linearly stable at every wavelength.
+
+Linear stability can be proved with one function. Put $w=A(u'-ku)$. If $u$ is smooth, positive inside and positive or with a simple zero at each end, and if $w'+kw+Nu\le0$, then for every $\phi$ with $\phi(0)=\phi(1)=0$
+\begin{equation}\label{eq:super}
+\int_0^1\big[A(\phi'-k\phi)^2-N\phi^2\big]\dd z=\int_0^1\Big[A\Big(\phi'-\frac{u'}u\phi\Big)^2-\frac{w'+kw+Nu}u\,\phi^2\Big]\dd z\ \ge\ 0,
+\end{equation}
+because the left integrand minus the right one is the derivative of $w\phi^2/u$, which vanishes at both ends.
+
+\paragraph{Polytropic layers.} Consider $T=1+\theta(1-z)$, $\rho_0=T^m$, $p_0=T^{m+1}$, $g=(m+1)\theta$, with $\theta>0$, $m>-1$ and $\gamma=5/3$. These layers have a uniform temperature gradient, and are unstable without a field for $m<\frac32$. In the first example, a layer of uniform density, everything can be checked with fractions.
+
+\begin{proposition}\label{prop:example}
+Let $\theta=20$ and $m=0$: a layer of uniform density $\rho_0=1$ with $p_0=T=21-20z$, $g=20$ and $\gamma=5/3$. For
+\begin{equation*}
+\tfrac{47}{20}\ \le\ B^2\ \le\ \tfrac{141}{40}
+\end{equation*}
+the layer is linearly stable at every wavelength, but there are admissible states with $W<W[\id]$. So in this layer stability at every amplitude takes more than $1.5$ times the magnetic energy that linear stability takes.
+\end{proposition}
+\begin{proof}
+\emph{Lower states.} Divide $0\le z\le1$ into twelve equal cells. Let $Z$ be linear in each of them, with the values
+\begin{equation*}
+\tfrac1{20}(0,4,8,12,16,19,20,20,20,20,20,20,20)
+\end{equation*}
+at the ends of the cells: the gas rises and then rests against the upper plate. Let $J=K_i^3$ be constant in cell $i$, with
+\begin{equation*}
+(K_1,\dots,K_{12})=\tfrac1{20}(21,22,23,24,26,26,26,25,24,23,21,18).
+\end{equation*}
+Let $S_i$ be the slope of $Z$ in cell $i$. Since $\int\rho_0g(Z-z)\dd z=\int p_0(Z'-1)\dd z$,
+\begin{equation}
+I_0=\sum_{i=1}^{12}\Big\{\Big[\frac32\Big(\frac1{K_i^2}-1\Big)+S_i-2\Big]\int_i p_0(z)\dd z+K_i^3\int_ip_0(Z)\dd z\Big\},\qquad M=\frac1{12}\sum_{i=1}^{12}\frac{(S_i-K_i^3)^2}{2K_i^3},
+\end{equation}
+where $\int_i$ is the integral over cell $i$. Here $p_0(z)$ and $p_0(Z(z))$ are linear in every cell, so each integral is $\frac1{12}$ times the mean of the values at the two ends. The sums are rational numbers, $I_0=-1.98975\ldots$ and $M=0.56165\ldots$, and $I_0+\frac{141}{40}M=-0.00993\ldots$ So~\eqref{eq:vert} is negative for $B^2\le\frac{141}{40}$, and Theorem~\ref{thm:C} applies; the jumps of $J$ and the contact with the plate are covered by Step 1 of its proof.
+
+\emph{Linear stability.} It is enough to treat $s=B^2=\frac{47}{20}$. Take $u=T^{-3/5}v$ with
+\begin{equation}
+v=z\,\big(1+209y+802y^2-940y^3+330y^4\big),\qquad y=1-z .
+\end{equation}
+Since $940^2<4\cdot802\cdot330$, $v>0$ for $0<z\le1$. Here $k=12/T$ and $N=240/T$. Since $(T^{-3/5})'=kT^{-3/5}$, $u'-ku=T^{-3/5}v'$. So $w'+kw+Nu=T^{-3/5}[(Av')'+2kAv'+Nv]$, which is $-D$ times a positive function, with
+\begin{equation}
+D=-\Big\{(s+\gamma T)T^2v''+\big[24(s+\gamma T)-20s\big]Tv'+\frac{240}{s\gamma}(s+\gamma T)^2v\Big\}.
+\end{equation}
+For $s=\frac{47}{20}$ this is $\frac1{1410}P(y)$ with
+\begin{equation}\label{eq:P}
+\begin{aligned}
+P={}&6377177+28694394y-560143776y^2-425009012y^3\\
+&+11525268420y^4-10398060480y^5-27429120000y^6+31680000000y^7 .
+\end{aligned}
+\end{equation}
+Divide $0\le y\le1$ at $\frac18$, $\frac3{16}$, $\frac14$, $\frac12$, $\frac58$, $\frac{11}{16}$ and $\frac34$. On each of the eight parts all Bernstein coefficients of $P$ are positive, so $D>0$, and~\eqref{eq:super} applies. (The smallest value of $P$ is about $73092$, near $y=0.2$.)
+\end{proof}
+
+With longer test functions, evaluated in ball arithmetic as for Table~\ref{tab:vert} below, one finds for this layer $2.23879<B_{\rm lin}^2<2.23884$ and $B_{\rm full}^2\ge3.6365$, a gap of $62$ percent.
+
+\paragraph{An upper bound.} A single profile gives a lower bound for $B_{\rm full}^2$. An upper bound is a statement about all profiles. One function of two variables is enough for it. The idea is the classical one of Hamilton and Jacobi: add the derivative of a function $S$ along the curve, which does not change the integral, and make the integrand non-negative. Let $w(z;Z,v,J)$ be the integrand of~\eqref{eq:vert} with $v$ in place of $Z'$, and write $s=B^2$.
+
+\begin{lemma}\label{lem:calib}
+Let $S(z,Z)$ be continuously differentiable on $[0,1]^2$ with $S(0,0)=S(1,1)$, and let
+\begin{equation}\label{eq:calib}
+w(z;Z,v,J)+\partial_zS(z,Z)+v\,\partial_ZS(z,Z)\ \ge\ 0\qquad\text{for all }z,Z\in[0,1],\ v\in\mathbb R,\ J>0 .
+\end{equation}
+Then~\eqref{eq:vert} holds for every profile, and the layer is an absolute energy minimum at $B^2=s$ and at every larger $B^2$.
+\end{lemma}
+\begin{proof}
+Put $Z=Z(z)$, $v=Z'(z)$ and $J=J(z)$ in~\eqref{eq:calib} and integrate over $z$. The last two terms are the derivative of $S(z,Z(z))$, and their integral is $S(1,1)-S(0,0)=0$. For a larger field the left side of~\eqref{eq:vert} grows, since $M\ge0$.
+\end{proof}
+Nothing is assumed about the sign of $Z'$, and~\eqref{eq:calib} holds up to $Z=0$ and $Z=1$. So profiles that fold back or rest on a plate are included.
+
+\begin{proposition}\label{prop:upper}
+The layer of Proposition~\ref{prop:example} is an absolute energy minimum for every $B^2\ge\frac{13}2$.
+\end{proposition}
+\begin{proof}
+Let $s=\frac{13}2$, $y=1-z$, $Y=1-Z$, $\Delta=Z-z=y-Y$ and $T=p_0(z)=1+20y$. Take $S=s\,(z-Z)+\Delta^2K$ with
+\begin{equation}\label{eq:ten}
+K=10-12Y+12Y^2-5Y^3-20y+18yY-5yY^2+15y^2-14y^2Y-6y^3 .
+\end{equation}
+Then $S(0,0)=S(1,1)=0$. With $K_z=\partial_zK$ and $K_Z=\partial_ZK$ put
+\begin{equation}
+q=2K+\Delta K_Z,\qquad a=\tfrac25\,(2K-20-\Delta K_z),\qquad b=q-20-\frac{\Delta q^2}{2s},\qquad Q=T+\Delta b .
+\end{equation}
+Since $\partial_ZS=-s+\Delta q$, the best $v$ in~\eqref{eq:calib} is $J(1-\Delta q/s)$, and $Q=p_0(Z)+\frac s2-(\partial_ZS)^2/(2s)$ is the coefficient of $J$ that remains. If $Q>0$, the best $J$ is $(T/Q)^{3/5}$, and the left side of~\eqref{eq:calib} becomes $\frac52\big[T^{3/5}Q^{2/5}-(T+\Delta a)\big]$. This is non-negative if $T^3Q^2\ge(T+\Delta a)^5$. Now $2b-5a=\Delta\,(2K_z+2K_Z-q^2/s)$, and therefore
+\begin{equation}\label{eq:H10}
+\begin{aligned}
+T^3Q^2-(T+\Delta a)^5&=\Delta^2H,\\
+H&=T^4\Big(2K_z+2K_Z-\frac{q^2}s\Big)+T^3\big(b^2-10a^2\big)-10\,T^2\Delta a^3-5\,T\Delta^2a^4-\Delta^3a^5 .
+\end{aligned}
+\end{equation}
+$Q$ and $H$ are polynomials in $y$ and $Y$, of degree $8$ and $18$ in each variable. All $81$ Bernstein coefficients of $Q$ and all $361$ of $H$ on the unit square are positive; the smallest are $1$ and $\frac{32}{13}$. So $Q>0$ and $H>0$, and Lemma~\ref{lem:calib} applies.
+\end{proof}
+
+So for this layer $\frac{141}{40}<B_{\rm full}^2\le\frac{13}2$, and both bounds can be checked with fractions. At $\Delta=0$ the condition $H\ge0$ is a Riccati inequality for $K(z,z)$, which is sufficient for linear stability. Longer functions $K$ give sharper bounds: a cubic spline, checked in interval arithmetic as described below, shows $B_{\rm full}^2\le4.1093$. So the full threshold of this layer lies between $1.62$ and $1.84$ times the linear one (a numerical result, because the spline is too long to print).
+
+\paragraph{Sixteen more layers.} Table~\ref{tab:vert} shows how the gap depends on $\theta$ and $m$. The entries were computed in ball or interval arithmetic, which bounds every rounding and truncation error~\cite{Johansson2017,Johansson2018}. The test functions are too long to print, so we state the table as a numerical result. We say how they were found; nothing else in this paper depends on them.
+\begin{itemize}[nosep,leftmargin=*]
+\item \emph{Stable.} We compute $B_{\rm lin}^2$ from the first zero of the solution of $w'+kw+Nu=0$ with $u(0)=0$ and put $s=(1+10^{-5})B_{\rm lin}^2$. For $u$ in~\eqref{eq:super} we take the polynomial of degree $48$ that solves $w'+kw+Nu=-B_{\rm lin}^2$ at the inner Chebyshev points, with $u=\frac1{10}$ at both ends, divided by its largest coefficient. The inequalities $u>0$ and $Au''+A'u'+[N-(Ak)'-Ak^2]u<0$ are checked on $128$ equal intervals. There the polynomials are expanded exactly about the midpoint, and the three coefficient functions are replaced by Taylor polynomials of degree $13$, with remainders bounded by the $14$th derivatives on the whole interval.
+\item \emph{Unstable.} For $s=(1-10^{-5})B_{\rm lin}^2$ the integral~\eqref{eq:quad} is negative for the lowest eigenfunction, approximated by a polynomial of degree $48$ that vanishes at both ends.
+\item \emph{Lower states.} At fixed $B^2$ we minimize~\eqref{eq:vert} over the nodes of a piecewise linear $Z$, with the best $J$ at every point; this $J$ solves $p_0(z)J^{-\gamma}+B^2Z'^2/(2J^2)=\Pt(Z)$. Then we replace $B^2$ by $-I_0/M$ and repeat. We start from the powers $0.2$, $0.35$, $0.6$, $0.8$, $1.25$, $1.7$ and $3$ of $z$ on $100$ equal cells and continue the best result on $200$ and $400$ cells. In the final test function $J$ is linear in every cell, with the best values at its two ends, and the integrals $I_0<0$ and $M$ are enclosed cell by cell.
+\item \emph{Least energy.} Lemma~\ref{lem:calib} is applied to $S=s\,(z-Z)+\Delta^2K$ with a cubic tensor spline $K$ on about $300$ or $400$ cells in each direction. With $q=2K+\Delta K_Z$ and $Q=\Pt(Z)-(s-\Delta q)^2/(2s)$ the condition is
+\begin{equation}
+R=K_z+K_Z+\frac1{\Delta^2}\Big[\frac52\,p_0(z)^{3/5}Q^{2/5}+\rho_0(z)g\Delta-\frac52\,p_0(z)\Big]-\frac q\Delta\ \ge\ 0,\qquad Q>0 .
+\end{equation}
+We solve $R=\text{const}$, a Hamilton--Jacobi equation, by finite differences for a field that is a little weaker than $s$, smooth the kinks, and check $R>0$ and $Q>0$ on every cell of the spline, with two programs that share no code. The first was used for all layers except $(\theta,m)=(10,1.45)$, the second for all. The first divides the cells into boxes and encloses $R$ in interval arithmetic; near $\Delta=0$ it replaces the bracket by its Taylor polynomial of degree $6$ in $\Delta$ with an enclosed remainder. The second writes the condition on each cell as a polynomial inequality, as in Proposition~\ref{prop:upper}, with enclosed Taylor remainders if $m$ is not an integer, and finds that all Bernstein coefficients are positive.
+\end{itemize}
+In all $16$ layers there is a range of $B^2$ in which the layer is linearly stable and yet not a state of least energy. Its width is at least $7.4$ percent of its lower end in every layer. The two bounds for the full threshold differ by about $6$ to $15$ percent.
+
+\begin{table}[ht]
+\centering
+\caption{Vertical field in polytropic layers, $\gamma=5/3$, values of $B^2$. ``Linear'': the layer is linearly stable at this value and above; the threshold $B_{\rm lin}^2$ lies at most $0.02$ percent lower. ``Lower states'': below this value there are states of lower energy. ``Least energy'': at this value and above the layer is an absolute energy minimum. So $B_{\rm full}^2$ lies between these two. All values are rounded to the safe side. The last column is a lower bound for $B_{\rm full}^2/B_{\rm lin}^2$, formed before the other columns were rounded.}\label{tab:vert}\medskip
+{\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{cccccc}
+\toprule
+$\theta$ & $m$ & linear & lower states & least energy & ratio\\
+\midrule
+$0.3$ & $0.5$ & $0.0050602$ & $0.0054387$ & $0.0057651$ & $1.074$\\
+ & $1$ & $0.0035881$ & $0.0038860$ & $0.0041192$ & $1.083$\\
+ & $1.3$ & $0.0017119$ & $0.0018625$ & $0.0019743$ & $1.088$\\
+ & $1.45$ & $0.00046420$ & $0.00050619$ & $0.00056694$ & $1.090$\\
+\midrule
+$1$ & $0.5$ & $0.047076$ & $0.057435$ & $0.062030$ & $1.220$\\
+ & $1$ & $0.036509$ & $0.045293$ & $0.049823$ & $1.240$\\
+ & $1.3$ & $0.018346$ & $0.022945$ & $0.025240$ & $1.250$\\
+ & $1.45$ & $0.0051030$ & $0.0064046$ & $0.0070451$ & $1.255$\\
+\bottomrule
+\end{tabular}\quad
+\begin{tabular}{cccccc}
+\toprule
+$\theta$ & $m$ & linear & lower states & least energy & ratio\\
+\midrule
+$3$ & $0.5$ & $0.29369$ & $0.41591$ & $0.46582$ & $1.416$\\
+ & $1$ & $0.26636$ & $0.36881$ & $0.40570$ & $1.384$\\
+ & $1.3$ & $0.14771$ & $0.19780$ & $0.21758$ & $1.339$\\
+ & $1.45$ & $0.043261$ & $0.056666$ & $0.062333$ & $1.309$\\
+\midrule
+$10$ & $0.5$ & $1.8489$ & $2.6980$ & $2.9678$ & $1.459$\\
+ & $1$ & $2.3534$ & $3.0686$ & $3.3755$ & $1.303$\\
+ & $1.3$ & $1.6453$ & $2.0844$ & $2.3971$ & $1.266$\\
+ & $1.45$ & $0.54578$ & $0.68582$ & $0.78870$ & $1.256$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+By Theorem~\ref{thm:C} the flux that takes part in the main displacement can be as small as we like.
+
+\paragraph{Is the column ``lower states'' the full threshold?} This is not proved; the upper bounds in the table are about $6$ to $15$ percent larger. A numerical search among solutions of the Euler--Lagrange equations suggests that it is, to about five digits. With $y=B^2Z'/J$ these are, on a free piece $0<Z<1$ of a profile,
+\begin{equation}
+Z'=\frac{yJ}{B^2},\qquad y'=g\,[\rho_0(z)-\rho_0(Z)J],\qquad J=\Big[\frac{p_0(z)}{\Pt(Z)-y^2/(2B^2)}\Big]^{1/\gamma}.
+\end{equation}
+In the problem of a single line a profile may also rest on a plate; the gas of an admissible map then comes close to the plate, as in Appendix~\ref{app:ribbon}. A regular minimizer arrives at the plate and leaves it with $y=0$, because a jump of $y$ would need a force of the wrong sign, and at rest $g[\rho_0(z)-\rho_0(Z)J]$ must be $\le0$ on the upper and $\ge0$ on the lower plate. We searched among profiles that start freely or rest on the lower plate first, and that reach $Z(1)=1$ freely or after one rest on the upper plate, by scanning the starting value of $y$ and the points of departure. The field at which the lowest integral among the candidates found, apart from $Z=z$, is zero agrees with that column: before rounding it is larger by at most $7\times10^{-6}$ in relative terms. At a field with $1$ percent more energy the integral is positive for all candidates found. In three of the $16$ layers the best profile found is free, in the others it rests on the upper plate for a while and leaves it before the end. In a separate calculation we minimized a discrete form of~\eqref{eq:vert} by dynamic programming over all profiles, folded ones included, on a grid of $40$ steps in $z$ and $801$ heights, with at most six times the mean slope per step, for $(\theta,m)=(1,1)$, $(3,1)$, $(3,0.5)$ and $(10,1)$. The minimum is negative at about $98$ percent of the estimated threshold, and zero up to rounding errors at about $102$ percent.
+
+\subsection{A kicked flux tube}\label{sec:kick}
+
+Is the range between the two thresholds real in the full equations? We solved the equations of ideal MHD for the layer $\theta=10$, $m=1$ in a cylinder of radius $0.3$, assuming axial symmetry. The plates hold the field lines, and the side wall is smooth. The layer starts in equilibrium, except that the gas near the axis has the upward velocity $v_0\,e^{-(r/r_0)^2}\sin\pi z$ with $r_0=0.01$. The energy $E_0$ of this kick is the only energy added. We give energies divided by $\pi r_0^2$; the unit of time is the height of the layer divided by the isothermal speed of sound at the top.
+
+At $B^2=2.5$ the layer is linearly stable (threshold $2.353$), and there are states of lower energy (Table~\ref{tab:vert}: below $3.0686$). Figure~\ref{fig:kick}(a) shows the potential energy. After the kicks $E_0=0.0003$ and $0.0007$ it stays above the equilibrium value until the end of the runs at $t=8$. The weaker of the two lifts the tube by $0.03$ of the layer height, and the tube comes back to its place on all three grids. The kick $0.0007$ is close to the critical one: the tube comes back on the two coarser grids, and on the finest it is still rising slowly at $t=8$. After the kicks $E_0=0.0019$, $0.0037$, $0.0075$ and $0.0147$ it first rises by $0.0012$ to $0.0019$. Then it falls below the equilibrium value and goes on falling, and the tube rises until the run ends; we call this ``running away''. For $E_0=0.0075$ the kinetic energy reaches $8.3$ times the energy of the kick. The plasma supplies this energy; the last state has $W-W[\id]=-0.055$. For the other five kicks the outcome is the same on all three grids; Table~\ref{tab:grids} shows two of them. A kick of $0.0012$ runs away on the two finer grids, while on the coarsest the tube is still rising at $t=8$, with $W$ above $W[\id]$. At $B^2=3.2$ we know no state of lower energy, although least energy is proved only from $3.3755$ on. There a kick with $E_0=0.068$, nine times stronger, lifts the tube by a third of the layer height; the tube comes back, and $W$ stays above $W[\id]$.
+
+The kick that is needed grows with the field (Fig.~\ref{fig:kick}(b)). On $24$ cells per tube radius it lies between $4.5\times10^{-5}$ and $1.9\times10^{-4}$ at $B^2=2.4$, between $6.7\times10^{-4}$ and $9.2\times10^{-4}$ at $2.5$, and between $5.1\times10^{-3}$ and $8.0\times10^{-3}$ at $2.7$. From $16$ to $24$ cells it became smaller, so these values are not converged. A later swing can also go higher than the first: on $24$ cells the kick $0.0007$ brings the tube back at $t=8$, but at $t=16$ the tube is at $0.17$ of the layer height and still rising. So the critical kicks are, if anything, smaller than these values. They hold for one shape and one width of the kick; other shapes may need less energy.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_dynamics.pdf}
+\caption{A flux tube of radius $0.01$ in a layer with a vertical field, $\theta=10$, $m=1$, $\gamma=5/3$. (a)~Potential energy of the scheme after four kicks at $B^2=2.5$; the numbers are the energies $E_0$ of the kicks in units of $10^{-3}$. Blue: the energy stays above that of the equilibrium. Orange: the tube runs away and releases energy. Solid: $32$ grid cells per tube radius; dotted: $16$. (b)~Kicks near the critical one, $24$ grid cells per tube radius. Squares: weakest kick found to run away. Circles: strongest weaker kick after which the tube came back in its first swing, that is, its height fell to half of the largest value while $W>W[\id]$.}\label{fig:kick}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{The same kicks on three grids. $W_{\max}$ is the highest potential energy on the way. $W_{\rm end}$ is the energy of the smooth map through the last stored state of the run, computed from~\eqref{eq:W}. Both are measured from $W[\id]$.}\label{tab:grids}
+\begin{tabular}{llccc}
+\toprule
+\multicolumn{2}{l}{grid cells per tube radius} & $16$ & $24$ & $32$\\
+\multicolumn{2}{l}{grid cells in height} & $128$ & $192$ & $256$\\
+\midrule
+$B^2=2.5$, $E_0=0.0019$ & $W_{\max}$ & $0.00145$ & $0.00127$ & $0.00121$\\
+ & $W_{\rm end}$ & $-0.011$ & $-0.028$ & $-0.029$\\
+$B^2=2.5$, $E_0=0.0075$ & $W_{\max}$ & $0.00215$ & $0.00186$ & $0.00175$\\
+ & $W_{\rm end}$ & $-0.054$ & $-0.056$ & $-0.055$\\
+$B^2=3.2$, $E_0=0.068$ & $W_{\max}$ & $0.0643$ & $0.0635$ & $0.0632$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Method.} The unknown is the map $\X$ itself. On each cell of a grid in $(r^2/2,z)$ the functions $R^2/2$ and $Z$ are bilinear. Mass, entropy and flux are frozen in exactly, so nothing can reconnect or diffuse, and $\nabla\cdot\B=0$. The force is minus the gradient of the discrete energy, built from~\eqref{eq:w}; variational schemes of this kind are known~\cite{Zhou2014}. The finest grid has $144\times256$ cells, the radial ones finer near the tube. The time stepping is leapfrog, without viscosity, and the total energy is constant within $4\times10^{-7}E_0$ in every run. With standard quadrature, bilinear cells are too stiff where the edge of the tube slides along its surroundings: on a coarse grid ($8$ cells per tube radius) the potential energy of a test kick came out $2.9$ times higher than the value to which the grids converge, although the total energy was conserved. We therefore use the mean volume of each cell, with a small share ($2$ percent) of the volumes at its corners; no cell folded in these runs. In the same test the standard quadrature converges to the same value, only more slowly. On the finest grid it gives the same outcome for the kicks $E_0=0.0075$ at $B^2=2.5$ and $E_0=0.068$ at $3.2$; after the kick $0.0007$, close to the critical one, the tube comes back with it.
+
+The scheme conserves an energy built from cell averages. To show that energy is released we use the energy of the map itself. We draw a smooth map through the computed nodes (bicubic splines for $R^2/2$ and $Z$). It fixes every point of the plates, keeps the axis and the side wall, and has $J>0.51$ at all points that we sampled. We integrate its energy from~\eqref{eq:W}; this is $W_{\rm end}$. A second map needs no sampling of $J$: we cut each cell into two triangles and let $R^2/2$ and $Z$ be linear in $(r^2/2,z)$ on each. Then $J$ is constant on each triangle, and it is positive on all of them. Since the map also takes the boundary one-to-one onto itself, it is one-to-one. This map is stiffer, and on the coarsest grid its energy is still positive. On the finest grid it is negative for all four kicks that release energy: $-0.012$ for $E_0=0.0019$ and $-0.031$ for $E_0=0.0075$, or $-0.008$ and $-0.024$ if the cells are cut along the other diagonal. The runs that release energy end when cells at the edge of the tube become too thin (one of them, on the coarsest grid, at the set time $t=5$). So $W_{\rm end}$ belongs to the end of a run and not to a final state of the plasma. The runs assume axial symmetry and one radius of the cylinder; they say nothing about other disturbances.
+
+\section{Curved and sheared fields}\label{sec:sheared}
+
+Theorem~\ref{thm:A} holds for every field whose lines close or end on walls, but it asks for the infimum over all curves and all $J$. This section gives conditions that are easier to check. The first needs no field lines at all, so the lines may also fill surfaces or volumes, and the field may vanish at some points.
+
+\subsection{A test on pairs of points}\label{sec:pairs}
+
+Let $D$ be a bounded region of $\R^3$ and let gravity be uniform or absent. For an ideal gas put $G(J)=J^{1-\gamma}-1+(\gamma-1)(J-1)\ge0$.
+
+\begin{theorem}\label{thm:pointwise}
+For every admissible $\X$, with $\xiv=\X-\av$ and $\B$ taken at $\X(\av)$,
+\begin{equation}\label{eq:Eprime}
+W[\X]-W[\id]=\int_D\Big\{\frac{p_0\,G(J)}{\gamma-1}+J\,[\Pt(\X)-\Pt(\av)]-\xiv\cdot\nabla\Pt(\av)+\frac J2|\B-\Bo(\av)|^2\Big\}\dd\av .
+\end{equation}
+Consequently $W[\X]\ge W[\id]$ for all admissible $\X$ if for all points $\av,\mathbf x\in D$
+\begin{equation}\label{eq:H}
+\Pt(\mathbf x)\ \ge\ \Pt(\av)+p_0(\av)\left\{\Big[1+\frac{\gamma-1}\gamma\,\frac{(\mathbf x-\av)\cdot\nabla\Pt(\av)}{p_0(\av)}\Big]_+^{\gamma/(\gamma-1)}-1\right\}.
+\end{equation}
+For an incompressible fluid of uniform density the condition is $\Pt(\mathbf x)\ge\Pt(\av)+(\mathbf x-\av)\cdot\nabla\Pt(\av)$. It holds in particular if $D$ is convex and the total pressure is a convex function.
+\end{theorem}
+\begin{proof}
+As in the proof of Theorem~\ref{thm:parcel}, complete the square in \eqref{eq:w}. Now $\int_D\Bo\cdot(\Bo\cdot\nabla)\xiv\dd\av=-\int_D\xiv\cdot(\Bo\cdot\nabla)\Bo\dd\av$, because $\nabla\cdot\Bo=0$ and at the wall $\Bo$ is tangent or $\xiv=0$. Insert \eqref{eq:eq}; for uniform gravity $\rho_0[\Phi(\X)-\Phi(\av)]=\rho_0\xiv\cdot\nabla\Phi$, and gravity cancels. For given $\av$ and $\mathbf x$ let $Q=p_0(\av)+\Pt(\mathbf x)-\Pt(\av)$ and $\sigma=(\mathbf x-\av)\cdot\nabla\Pt(\av)$. The first three terms of \eqref{eq:Eprime} are $p_0\frac{J^{1-\gamma}-1}{\gamma-1}+QJ-p_0-\sigma$. For $Q>0$ the minimum over $J$, at $J=(p_0/Q)^{1/\gamma}$, is $\frac{\gamma p_0}{\gamma-1}\big[(Q/p_0)^{(\gamma-1)/\gamma}-1\big]-\sigma$, which is non-negative if and only if $Q\ge p_0\big[1+\frac{\gamma-1}\gamma\frac\sigma{p_0}\big]_+^{\gamma/(\gamma-1)}$. For $Q=0$ the infimum, for $J\to\infty$, is $-\frac{\gamma p_0}{\gamma-1}-\sigma$, and the same condition results. For $Q<0$ the infimum is $-\infty$. For an incompressible fluid the admissible maps have $J=1$, and the pressure is the multiplier that belongs to this constraint.
+\end{proof}
+
+Aly's Eq.~(45)~\cite{Aly2012} contains the same gas term and the same square; the pressure terms differ by the zero integral of Lemma~\ref{lem:exact}, which is what makes a test on pairs of points possible. Condition~\eqref{eq:H} says that $\Pt$ lies above a curved tangent at each of its points. To second order in the displacement it implies that the matrix $\nabla\nabla\Pt-\nabla\Pt\,\nabla\Pt^{\mathsf T}/(\gamma p_0)$ is non-negative. Without gravity such plasmas sit in a magnetic well: the field lines bend away from the region of low total pressure, as in a cusp, and where $\nabla\Pt\ne0$ the curvature of $\Pt$ must be large enough compared with $|\nabla\Pt|^2/(\gamma p_0)$. For a field-free plasma that is held by a vacuum field with cusps, Berkowitz, Grad and Rubin~\cite{BerkowitzGradRubin1958} proved a minimum at finite displacements already in 1958. An example with a distributed current and a pressure gradient is
+\begin{equation}\label{eq:well}
+\Bo=(x+y,\,-y,\,1),\qquad p_0=3-xy-\tfrac12y^2\qquad\text{in the cylinder }x^2+y^2\le1,\ 0\le z\le L .
+\end{equation}
+Here $\nabla\times\Bo=(0,0,-1)$ and $\Pt=\frac72+\frac12(x^2+y^2)$, so~\eqref{eq:eq} holds. The field lines also cross the side wall, and they are tied there too. With $f(J)=G(J)/(\gamma-1)$ the first three terms of~\eqref{eq:Eprime} are $p_0f(J)+\frac J2|\mathbf x|^2+\frac{2-J}2|\av|^2-\av\cdot\mathbf x$, where only the components across the axis count. The minimum of the quadratic terms over the two unit disks is $-\frac12(J-1)^2/(1+|J-1|)$. Since $f(J)\ge J-1-\ln J\ge\frac12(J-1)^2/(1+|J-1|)$ and $p_0>2$, the sum is non-negative for every $\gamma>1$, and this equilibrium is an absolute minimum.
+
+A pinch is outside the reach of the test: its lines bend toward the axis, and $\Pt$ decreases outward. There the tension of the lines must be used, which~\eqref{eq:H} ignores. The next results do this for lines tied at both ends.
+
+\subsection{Shortest paths}\label{sec:short}
+
+Let $\Bo$ be force-free, $(\nabla\times\Bo)\times\Bo=0$, as in the solar corona, where gas pressure and gravity are weak. Let $D$ be a bounded region of $\R^3$, and suppose that almost every point of $D$ lies on a field line that runs from wall to wall. We compare $\Bo$ with every smooth field $\B$ that satisfies $\nabla\cdot\B=0$, has the same normal component on the wall, and connects the same footpoints: for almost every point of the wall where the flux enters, the line of $\B$ that starts there leaves $D$ at the same point as the line of $\Bo$, along a path that can be deformed into the original line inside $D$. We call these the fields \emph{with the same connections}. All fields that ideal motion can reach are among them. The class is larger than that, since it ignores how the lines wind around each other in between.
+
+\begin{theorem}\label{thm:short}
+Measure the length of a curve by $\int|\Bo|\dd l$. If every field line of $\Bo$ that runs from wall to wall is a shortest curve in the closure of $D$ between its two ends, among the curves that can be deformed into it, then
+\begin{equation}
+\int_D|\B|^2\dd\mathbf x\ \ge\ \int_D|\Bo|^2\dd\mathbf x
+\end{equation}
+for every field $\B$ with the same connections. If in addition the gas pressure is uniform and there is no gravity, $W[\X]\ge W[\id]$ for every admissible $\X$.
+\end{theorem}
+\begin{proof}
+At every point $\frac12|\B|^2\ge|\B||\Bo|-\frac12|\Bo|^2$. Let $C'$ be the line of $\B$ that starts from the same footpoint as the line $C$ of $\Bo$, and $\dd\Psi=|B_n|\dd S$ the flux on the part of the wall where the flux enters. The lines of $\B$ that start there sweep out a part of $D$ in which $\dd\mathbf x=\dd\Psi\dd l/|\B|$. With the parameter $t$, $\dd t=\dd l/|\B|$, let $t_*$ be the value at which a line leaves $D$. The volume of $D$ is at least $\int\min(t_*,N)\dd\Psi$ for every $N$, so the entering lines that never leave carry no flux. The rest of $D$, which may contain closed lines of $\B$, only adds to the left side below. Hence
+\begin{equation}
+\int_D|\B||\Bo|\dd\mathbf x\ \ge\ \int\dd\Psi\int_{C'}|\Bo|\dd l\ \ge\ \int\dd\Psi\int_C|\Bo|\dd l=\int_D|\Bo|^2\dd\mathbf x .
+\end{equation}
+This proves the inequality. The gas adds $\int\rho_0[e(J/\rho_0,s_0)-e(1/\rho_0,s_0)]\dd\av\ge-\int p_0(J-1)\dd\av=0$, because $e$ is convex in the volume, $p_0$ is uniform, and $\X$ preserves the volume of $D$.
+\end{proof}
+
+For ideal motions this is the limit of Theorem~\ref{thm:A} for vanishing gas pressure. The terms of $F_C$ that contain $J$ are then $\frac12n(\av)^2|\X'|^2/J+\frac12n(\X)^2J$ with $n=|\Bo|$. Their infimum over $J$ is $n(\av)\,n(\X)\,|\X'|$, and $\inf_JF_C$ is the difference of the two lengths. For a potential field $\Bo=\nabla\phi$ every line is a shortest curve, since $\int|\nabla\phi|\dd l$ is at least the difference of $\phi$. In this case more is known: $\int\Bo\cdot(\B-\Bo)\dd\mathbf x=0$ for every divergence-free $\B$ with the same normal component, so the potential field has the least energy whatever the connections. That the lines of every force-free field are geodesics of the length $\int|\Bo|\dd l$ is known: it is the optical analogy of Parker~\cite{Parker1991}, it appears in Aly's bounds for braided fields~\cite{Aly2014}, and Chern and Gross~\cite{ChernGross} study it in general. Every sufficiently short piece of a geodesic is a shortest curve, a long one need not be. The step from shortest curves to least energy is the argument by which an equilibrium of congested traffic is optimal~\cite{Carlier2008}, with the field strength in the role of the traffic density.
+
+\subsection{Flux ropes: half a turn}
+
+Consider a rope in a cylinder, in cylindrical coordinates:
+\begin{equation}\label{eq:rope}
+\Bo=(0,\,B_\varphi(r),\,B_z(r)),\qquad B_z>0,\qquad0\le r\le R,\quad0\le z\le L,
+\end{equation}
+force-free, with the lines tied at $z=0$ and $z=L$. The line at radius $r$ turns around the axis by the angle $\theta(r)=L\,Q(r)$ with $Q=B_\varphi/(rB_z)$. The standard example with uniform twist is the field of Gold and Hoyle~\cite{GoldHoyle1960},
+\begin{equation}\label{eq:GH}
+B_z=\frac{B_c}{1+q^2r^2},\qquad B_\varphi=\frac{B_c\,qr}{1+q^2r^2},\qquad\theta=qL .
+\end{equation}
+
+\begin{theorem}\label{thm:halfturn}
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $|\theta(r)|$ does not increase with $r$ and $|\theta(0)|\le\pi$, then $\Bo$ has the least energy among all fields with the same normal component on the wall and the same connections. In a gas of uniform pressure and without gravity, no ideal motion of any size can release energy.
+\item For the field~\eqref{eq:GH} the limit is sharp: it has the least energy among these fields if and only if $|\theta|\le\pi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{lemma}\label{lem:sphere}
+Let $k\ge0$, $kL\le\pi$ and $f_k(r)=(1+k^2r^2)^{-1/2}$. Every curve in space whose ends are those of a helix $r=a$, $\varphi=\varphi_0+kz$, $0\le z\le L$, satisfies $\int f_k\dd l\ge L$, with equality for the helix.
+\end{lemma}
+\begin{proof}
+For $k=0$ this is clear. For $k>0$ write $u=re^{i\varphi}$ and map space into the unit sphere $S^3$ of $\mathbb C^2$ by
+\begin{equation}\label{eq:sphere}
+(u,z)\ \longmapsto\ \mathbf w=f_k(r)\,(e^{ikz},ku).
+\end{equation}
+Since $\dd f_k=-k^2rf_k^3\dd r$, a short calculation gives
+\begin{equation}\label{eq:metric}
+|\dd\mathbf w|^2=k^2f_k^2\,\big(\dd z^2+|\dd u|^2\big)-k^4r^2f_k^4\dd r^2 .
+\end{equation}
+So $k\int f_k\dd l$ is at least the length of the image curve, with equality if $r$ is constant. The two ends of the helix go to points $\mathbf w$ and $e^{ikL}\mathbf w$, whose distance on the sphere is $kL$ because $kL\le\pi$. On the helix itself $f_k\dd l=\dd z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:halfturn}]
+(a) Let $n=|\Bo|$. Radial force balance reads $(\ln n)'=-rQ^2/(1+r^2Q^2)$. Fix a line at radius $a$ and put $k=|Q(a)|$. Then
+\begin{equation}
+\frac{\dd}{\dd r}\ln\big(n\sqrt{1+k^2r^2}\big)=r\Big[\frac{k^2}{1+k^2r^2}-\frac{Q^2}{1+Q^2r^2}\Big].
+\end{equation}
+Since $|Q|$ does not increase, this is non-negative for $r>a$ and non-positive for $r<a$. Hence $n(r)\ge n(a)\sqrt{1+k^2a^2}\,f_k(r)$ for all $r$, with equality at $r=a$. By Lemma~\ref{lem:sphere}, reflected if $Q(a)<0$, every curve with the same ends as the line has at least the length $n(a)\sqrt{1+k^2a^2}\,L$, which is the length of the line. Theorem~\ref{thm:short} applies.
+
+(b) Let $\theta>\pi$; for $\theta<-\pi$ reflect. Keep $B_z$ and replace $B_\varphi$ by $\frac{\theta-2\pi}L\,rB_z$. The new field is divergence-free, has the same normal component, and turns every line by $\theta-2\pi$, so it connects the same footpoints, along paths that can be deformed into the old ones inside the cylinder. Its energy is smaller because $|\theta-2\pi|<\theta$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_rope.pdf}
+\caption{Why the limit is half a turn. (a) Two field lines of a rope twisted by half a turn, and of its mirror image. Both connect the same footpoints and have the same energy. (b) Energy of the rope with the opposite twist, $\theta-2\pi$, divided by the energy of the Gold--Hoyle rope with twist $\theta$. Both connect the same footpoints and have the same $B_z$. Above half a turn the opposite twist is cheaper, for every radius.}\label{fig:rope}
+\end{figure}
+
+The rope need not be confined by a wall at its surface. Continue a Gold--Hoyle core of radius $A$ by its own potential field, $B_z=B_z(A)$ and $B_\varphi=B_\varphi(A)\,A/r$ for $r>A$. The field is continuous and piecewise smooth, which is all that the proofs use. Outside the core the twist falls as $1/r^2$, so part (a) covers the rope together with its surroundings, for every radius $R$ of the outer conducting wall. Profiles whose twist increases outward are not covered.
+
+The images of the field lines of~\eqref{eq:GH} with $q\ne0$ under~\eqref{eq:sphere}, after a reflection if $q<0$, are segments of Hopf fibres. At $\theta=\pi$ the rope and its mirror image have the same connections and the same energy. That the lower energy of the opposite twist limits a braided loop to half a turn was argued by Aschwanden and van Ballegooijen~\cite{Aschwanden2018}, who compared these two helical states; Theorem~\ref{thm:halfturn} compares the rope with all fields.
+
+\emph{The half turn is sharp for given footpoint connections. It is not a threshold of instability.} Above it the competitor in the proof cannot be reached by ideal motion, since that would need a full turn of one end; the connections do not determine how lines wind around each other~\cite{YeatesHornig2014}. For a side wall far away the computed threshold of the linear kink instability of the field~\eqref{eq:GH} is $\theta=2.49\pi$~\cite{HoodPriest1981} or $2.51\pi$~\cite{Mikic1990}. In between, the line test is silent: near the axis the length of a displaced curve, divided by $B_c$, is $\int\big(1+\frac12|u'|^2-\frac12q^2|u|^2+\dots\big)\dd z$, which can be smaller than $L$ as soon as $|\theta|>\pi$. For thin ropes in a rigid tube the conservation of helicity extends the range in which no ideal motion can lower the magnetic energy.
+
+\begin{proposition}\label{prop:thin}
+Let the field~\eqref{eq:GH} fill a rigid cylinder of radius $R$, let $\eps=|q|R$ and $K=(1+\eps^2)^{1/2}$. If
+\begin{equation}\label{eq:thin}
+2\pi\eps+2\eps^2K^3(K|\theta|+2\eps)\le1,
+\end{equation}
+no ideal motion of any size can release magnetic energy.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:thin}. For $\eps\le0.1$, that is, field lines inclined by less than about six degrees, \eqref{eq:thin} allows two and a half full turns.
+
+\subsection{Travel time}
+
+For an incompressible fluid there is a result for every equilibrium with tied lines, force-free or not.
+
+\begin{theorem}\label{thm:travel}
+Let $D$ be a bounded region of $\R^3$, let the fluid be incompressible with density $\rho_0=1$, let gravity be uniform or absent, and let almost every point lie on a field line that runs from wall to wall with fixed ends. Let $\lambda\ge0$ be a number such that
+\begin{equation}\label{eq:semi}
+\Pt(\mathbf x)\ \ge\ \Pt(\av)+(\mathbf x-\av)\cdot\nabla\Pt(\av)-\tfrac\lambda2|\mathbf x-\av|^2\qquad\text{for all }\av,\mathbf x\in D .
+\end{equation}
+Let $\tau_C=\int_C\dd l/|\Bo|$ be the time in which an Alfv\'en wave travels along the line $C$. If $\tau_C\le\pi/\sqrt\lambda$ for almost every line (no condition if $\lambda=0$), then $W[\X]\ge W[\id]$ for every admissible $\X$.
+\end{theorem}
+\begin{proof}
+For $J=1$, \eqref{eq:Eprime} contains $\frac12|\Bo\cdot\nabla\xiv|^2$ and the terms with $\Pt$. On a line, $\Bo\cdot\nabla=\dd/\dd\tau$ and $\dd\av=\dd\Psi\dd\tau$. Hence
+\begin{equation}
+W[\X]-W[\id]\ \ge\ \frac12\int\dd\Psi\int_0^{\tau_C}\Big(\Big|\frac{\dd\xiv}{\dd\tau}\Big|^2-\lambda|\xiv|^2\Big)\dd\tau\ \ge\ 0,
+\end{equation}
+because $\xiv=0$ at both ends and therefore $\int|\dd\xiv/\dd\tau|^2\dd\tau\ge(\pi/\tau_C)^2\int|\xiv|^2\dd\tau$.
+\end{proof}
+
+A steady flow of an ideal incompressible fluid obeys the same equation as a static magnetic field without gravity, with $-\Pt$ in place of the pressure~\cite{Moffatt1985}. Under this analogy Theorem~\ref{thm:travel} corresponds to a theorem of Brenier~\cite{Brenier1989}: a flow of duration $T$ has the least action between its initial and final positions if the matrix of second derivatives of its pressure is at most $\pi^2/T^2$ times the identity, on a convex domain. The same idea has been used in elasticity~\cite{Ghoussoub2021}. For the uniform twist $\Bo=(-\Omega y,\Omega x,1)$ in a cylinder one has $\lambda=\Omega^2$ and $\tau_C=L$, so the condition again is a twist of at most half a turn.
+
+\begin{corollary}\label{cor:comp}
+Suppose that Theorem~\ref{thm:travel} holds with room to spare: $\tau_C\le\tau_{\max}<\pi/\sqrt\lambda$ for almost every line, with a finite $\tau_{\max}$ also for $\lambda=0$. Let the plasma now be an ideal gas with the same $\Bo$ and density $\rho_0=1$, and let a uniform pressure be added to $p_0$, and so to $\Pt$. If it is large enough, then $W[\X]\ge W[\id]$ for every admissible $\X$, compressible ones included.
+\end{corollary}
+\begin{proof}
+The added pressure changes neither $\Bo$, $\nabla\Pt$ nor differences of $\Pt$. Choose $k$ with $\lambda<k^2<\pi^2/\tau_{\max}^2$ and on every line $h(\tau)=k\tan\big(k(\tau-\frac12\tau_C)\big)$, which is bounded, uniformly in the lines, and satisfies $h'-h^2=k^2$. Add to \eqref{eq:Eprime} the derivative $\frac{\dd}{\dd\tau}\big(\frac h2|\xiv|^2\big)$, whose integral along each line is zero. Completing the square, the integrand becomes
+\begin{equation}
+\frac{\big|\xiv'-(J-1)\Bo+Jh\xiv\big|^2}{2J}+\frac{p_0G(J)}{\gamma-1}+J\,A-S,
+\end{equation}
+with $S=(\nabla\Pt+h\Bo)\cdot\xiv-\frac12h'|\xiv|^2$ and $A=\Pt(\X)-\Pt(\av)+h\Bo\cdot\xiv-\frac12h^2|\xiv|^2$. As for~\eqref{eq:H}, the last three terms are non-negative for every $J$ if
+\begin{equation}
+A\ \ge\ p_0\Big\{\Big[1+\frac{\gamma-1}\gamma\frac S{p_0}\Big]_+^{\gamma/(\gamma-1)}-1\Big\}=S+O(S^2/p_0).
+\end{equation}
+Now $S=O(|\xiv|)$ uniformly on the bounded region $D$, and, by \eqref{eq:semi}, $A-S\ge\frac12(k^2-\lambda)|\xiv|^2$. So the condition holds when $p_0$ is large.
+\end{proof}
+
+\subsection{The line test is not necessary}\label{sec:counter}
+
+In a field that changes direction, a single line may be able to lower its energy in the undisturbed surroundings while the plasma as a whole cannot.
+
+\begin{proposition}\label{prop:counter}
+In the box $0\le x\le2\pi$, $-\pi\le y\le\pi$, $0\le z\le\pi$ let $\psi=\cos(\sqrt2(z-\frac\pi2))+\frac12\cos y\sin z$ and
+\begin{equation}
+\Bo=\big(\sqrt2\,\psi,\ \partial_z\psi,\ -\partial_y\psi\big),
+\end{equation}
+with uniform pressure and no gravity. This is a force-free field with $\nabla\times\Bo=\sqrt2\,\Bo$ that vanishes nowhere. It is tangent to the walls $z=0$ and $z=\pi$, and the other four walls hold the ends of the lines. There is a line $C$ and an admitted curve with $F_C<0$, but $W[\X]\ge W[\id]$ for every admissible $\X$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:counter}. The global constraint is the conservation of helicity, which the single line does not feel.
+
+\section{Scope and open questions}\label{sec:scope}
+
+The results concern adiabatic ideal motion: no reconnection, viscosity or heat flow. Only~\eqref{eq:Lone} assumes a fixed temperature instead. An absolute energy minimum bounds the kinetic energy that a disturbance can develop. If an equilibrium is not an absolute minimum, there are states of lower energy, but the theorems do not show that a given disturbance reaches them. Theorem~\ref{thm:C} and Theorem~\ref{thm:parcel}(b) construct states of lower energy, not motions. The simulations of Section~\ref{sec:kick} show such motions in axial symmetry, for one layer and one kind of kick.
+
+In sunspots heat flows along the field, which can lead to oscillating convection that the adiabatic problem of Section~\ref{sec:vertical} does not contain~\cite{Rempel2011}. In the corona, reconnection can release energy that ideal motion cannot. Theorem~\ref{thm:halfturn} therefore does not say that ropes with less than half a turn are quiet. It says that for the cylindrical equilibria and wall conditions considered there no smooth ideal displacement lowers the magnetic energy. To apply it to an observed eruption one needs separate information about motions of the footpoints, the surrounding field, gas pressure and gravity, and non-ideal effects.
+
+Four questions seem to us worth asking.
+\begin{enumerate}[label=\textbf{Open Question \arabic*.},leftmargin=*,itemsep=2pt]
+\item Can a Gold--Hoyle rope in a wide rigid cylinder, with a twist between half a turn and the linear threshold near $2.5\pi$, release energy by an ideal motion?
+\item Is there an exact criterion, necessary and sufficient, for fields whose direction varies?
+\item What is the exact strength of a vertical field that makes a layer stable at every amplitude? Is it the column ``lower states'' of Table~\ref{tab:vert}?
+\item Is there a corresponding principle for rotating magnetized disks, where magnetic stresses exchange angular momentum between fluid elements?
+\end{enumerate}
+
+\appendix
+
+\section{Proof of Theorem~\ref{thm:C}}\label{app:ribbon}
+
+One direction is Theorem~\ref{thm:A}. For the other, let $F_{C_0}[\X,J]<0$ for the line $C_0=\{q=q_0,\ y=0\}$. Let $S$ be the plane $y=0$, with points $u=(l,q)$; it contains the direction of gravity.
+
+\paragraph{Step 1. A good test curve.} If $F$ is negative for a piecewise smooth pair, it is negative for a smooth pair as well: smoothing the corners over a length $\delta$ keeps $J$ and $|\X'|$ within the same bounds and changes $F$ by $O(\delta)$. We may further assume that $\X$ lies in $S$, is smooth and has no double points, that $\X'$ and $J>0$ vanish nowhere, and that in the vertical case $\X=\id$ and $J=1$ near both ends. First, the component of $\X$ normal to $S$ enters $F$ only through $|\X'|^2$; setting it to zero does not raise $F$.
+
+\emph{Vertical field.} Multiply $\X-\id$ and $J-1$ by a cutoff that vanishes within a distance $d$ of the ends and equals one beyond $2d$. Since $\X-\id$ vanishes at the ends, its derivative stays bounded, and $F$ changes by $O(d)$. Let $Z(l)$ be the height. Replace it by $(1-\lambda)Z+\lambda l$ with small $\lambda>0$, so that all interior heights lie strictly between $0$ and $H$. Drop the old horizontal component, which does not raise $F$, and take $q=q_0+\eps f(l)$ instead. The smooth function $f$ vanishes near both ends, has $f'>0$ on one interval that contains every point with $Z'\le0$ and all labels whose height occurs more than once, and returns to zero in a separate stretch near the upper end where $Z'>0$ and whose heights lie above all the others. This costs $O(\eps^2)$. The curve has no double points, and neither has any curve on the straight path $(1-t)l+tZ(l)$, $t\eps f(l)$ from the undisturbed line: two points $l_1<l_2$ can have the same height only if $Z(l_2)\le Z(l_1)$, and such pairs are separated by $f$, because by the intermediate value theorem both heights then occur more than once.
+
+\emph{Horizontal field.} Move the line and the curve slightly away from the plates; $F$ is continuous. Let $x(l)$ be the coordinate along the field, with $x(l+L)=x(l)+L$, so that $I=\int_0^L|x'|\dd l\ge L$. Replace $x'$ by $L\,(x'^2+\delta^2)^{1/2}/\int_0^L(x'^2+\delta^2)^{1/2}\dd l$. As $\delta\to0$ this tends to $L|x'|/I\le|x'|$, so $F$ does not rise in the limit. For $\delta>0$ the curve is a graph over $x$.
+
+\paragraph{Step 2. Maps of the plane.} In both cases there is an explicit family of curves without double points that joins $C_0$ to the test curve: interpolate the height linearly, and in the vertical case also $\eps f$, in the horizontal case also $x$. (The stretches near the ends can be chosen once for all $t$.) By the isotopy extension theorem~\cite{Hirsch1976} -- extend the velocity of the moving curve to a neighbourhood, cut it off, and integrate -- this family extends to a smooth family $\Psi_t$, $0\le t\le1$, of diffeomorphisms of $S$, with $\Psi_0=\id$, $\Psi_t=\id$ near the walls, and $\Psi_1(l,q_0)=\X(l)$. Let $J_b>0$ be a smooth function on $S$ that equals $J(l)$ near $q=q_0$ and $1$ near the walls and far from $q_0$. Let $c(s)$ be smooth on $[0,1]$ with $0\le c\le1$, $c=1$ for $s\le1-\eta$ and $c=0$ near $s=1$. Put
+\begin{equation}
+\phi_s=\Psi_{c(s)},\qquad J_s=1+c(s)(J_b-1).
+\end{equation}
+
+\paragraph{Step 3. The map of the plasma.} Let $\beta\ge0$ be a smooth bump with $\beta(0)=1$, and
+\begin{equation}
+h_0(q)=d_1\,\beta\Big(\frac{q-q_0}{d_2}\Big)+\nu,\qquad d_1,d_2,\nu>0 .
+\end{equation}
+The ribbon is $|y|<h_0(q)$. On it let $s=|y|/h_0(q)$. This is the decisive point: \emph{$s$ is constant along field lines}, because $h_0$ does not depend on $l$. Think of the ribbon as a stack of sheets, one for each $s$. The sheet $s$ moves in its own plane by $\phi_s$, which changes areas by $\det D\phi_s$. On either side of $y=0$ neighbouring sheets are first $h_0\dd s$ apart. To obtain the volume change $J_s$, this distance must be multiplied by $J_s/\det D\phi_s$, all taken at the point $\phi_s^{-1}(v)$ from which the sheet came. The sum of the spacings gives the new position $H_s(v)$ of the sheet, and the plasma outside moves sideways by the difference $\delta$ between the new and the old surface of the ribbon. For $v\in S$ put
+\begin{equation}
+H_s(v)=\int_0^s\Big(\frac{h_0J_t}{\det D\phi_t}\Big)\big(\phi_t^{-1}(v)\big)\dd t,\qquad \delta=H_1-h_0 .
+\end{equation}
+Map the plasma by
+\begin{align}
+(u,y)&\mapsto\big(\phi_s(u),\ \operatorname{sign}(y)\,H_s(\phi_s(u))\big)&&\text{in the ribbon},\\
+(u,y)&\mapsto\big(u,\ y+\operatorname{sign}(y)\,\chi(|y|)\,\delta(u)\big)&&\text{outside},
+\end{align}
+where $\chi=1$ near $y=0$ and $\chi=0$ at a fixed distance, smaller than half the period in $y$; likewise the support of the bump in $q$ lies inside the layer for the horizontal field, and is shorter than the period in $q$ for the vertical field. In the ribbon the map is the composition of $(u,|y|)\mapsto(u,s)\mapsto(\phi_s(u),s)\mapsto(v,H_s(v))$, with determinants $1/h_0$, $\det D\phi_s$ and $h_0J_s/\det D\phi_s$. Its Jacobian is therefore exactly $J_s$. Outside it is $1+\chi'\delta$. For $s<1-\eta$ the integrand of $H_s$ does not depend on $s$, so near $y=0$ the map is $y\mapsto yJ_b/\det D\Psi_1$, which is smooth. Near $s=1$ we have $\phi_s=\id$, $J_s=1$ and $H_s=H_1-(1-s)h_0$, so both formulas give $y+\operatorname{sign}(y)\delta(u)$ and join smoothly. $H_s$ increases with $s$, and the outer map increases with $|y|$ for thin ribbons, so the map is one-to-one and onto. Near the walls it is the identity.
+
+\paragraph{Step 4. The energy.} Use Lemma~\ref{lem:exact}. The derivative along the field of the map in the ribbon is $(D\phi_s\mathbf e_l,\pm D_vH_s\,D\phi_s\mathbf e_l)$. It contains no derivative of $c(s)$, and $|D_vH_s|\le C(d_1/d_2+\nu)$. All constants $C$ are independent of $\eta,d_1,d_2,\nu$.
+\begin{itemize}[nosep,leftmargin=*]
+\item The core $s<1-\eta$ contributes $2(1-\eta)B(q_0,0)\,d_1d_2\int\!\beta\;\big(F_{C_0}[\X,J]+o(1)\big)+O(\nu)$ as $d_2$, $d_1/d_2$ and $\nu$ tend to zero.
+\item The transition $1-\eta<s<1$ has volume $O(\eta(d_1d_2+\nu))$ and bounded density. It contributes at most $C\eta(d_1d_2+\nu)$.
+\item Outside, the height is unchanged, $J=1+\chi'\delta$, and the magnetic term of $w$ is $\frac{B^2}2\big[(1+\chi^2|\partial_l\delta|^2)/J-1\big]$. The part of $w$ that is linear in $J-1$ is $(-p_0-\frac12B^2+\Pt)(J-1)=0$. So $|w|\le C(\delta^2+|\partial_l\delta|^2)$. Now $H_1$ is the average over $s$ of $T_sh_0$ with $T_sh=(hJ_s/\det D\phi_s)\circ\phi_s^{-1}$. The maps $\phi_s$ and their inverses belong to a fixed smooth family, so $\|T_sh\|_{H^1(S)}\le C\|h\|_{H^1(S)}$, and by Jensen's inequality $\|\delta\|_{H^1(S)}^2\le C\|h_0\|_{H^1(S)}^2\le C(d_1^2d_2+d_1^2/d_2+\nu^2)$. This bounds the contribution of the outside.
+\end{itemize}
+Fix $\eta$ small and put $d_1=d_2^3$, $\nu=d_2^5$. The core gives a negative term of order $d_2^4$; the transition is at most $C\eta d_2^4$ and everything else $o(d_2^4)$. So $W<W[\id]$ for small $d_2$. If $c$ is replaced by $\tau c$ with $0\le\tau\le1$, the estimates are uniform in $\tau$, and the map runs from the identity to the final state while $W-W[\id]=O(d_2^4)$. \qed
+
+\section{Proof of Proposition~\ref{prop:drain}}\label{app:drain}
+
+\paragraph{The functions $\mathcal L$ and $F$.} The zeros of $\beta$ satisfy $c=C(Z)$ with $C(Z)=(1+b)^\kappa e^{-\kappa Z}-1+\kappa(1+b)Z$. This function is strictly convex, and its minimum is $C(Z_*)=c_*$ at $Z_*=-\ln(1+b)/(\gamma-1)$. So for $c>c_*$ the largest zero $Z_1>Z_*$ of $\beta$ is simple, $\beta>0$ above it, and $Z_1$ increases with $c$. The integrals in~\eqref{eq:Fopen} converge. Put $\tau=[(1+b)e^{-Z_1}]^\kappa$; as $c$ grows from $c_*$, $\tau$ decreases from $1+b$. With $Z=Z_1+\tau x/(\kappa(1+b))$,
+\begin{equation}
+\mathcal L(c)=\frac{2\sqrt b\,\tau^{1/(2\kappa)}}{\kappa(1+b)}\int_0^1\frac{(1-x)^{1/(\gamma-1)}\dd x}{\big[e^{-\tau x/(\kappa(1+b))}-(1-x)^{1/\kappa}\big]^{1/2}} .
+\end{equation}
+The factor and the integrand increase with $\tau$, so $\mathcal L$ decreases strictly with $c$. For $\tau\to1+b$ the bracket becomes of order $x^2$ at $x=0$, and $\mathcal L\to\infty$. The derivative of $\beta^{1/2}$ with respect to $c$ is $-p_c^{1/\gamma}\beta^{-1/2}/(2\kappa)$, which is integrable at $Z_1$, and the moving end point contributes nothing because $\beta(Z_1)=0$; hence
+\begin{equation}
+F'(c)=\Big(\frac c\kappa-2b\Big)\mathcal L'(c).
+\end{equation}
+The second integral in~\eqref{eq:Fopen} stays bounded for $c\to c_*$, and
+\begin{equation}
+\frac{c_*}\kappa-2b=\frac{(2-\gamma)b-(1+b)\ln(1+b)}{\gamma-1}<0,
+\end{equation}
+because $(1+b)\ln(1+b)>b\ge(2-\gamma)b$ for $1<\gamma$. So $F\to-\infty$ for $c\to c_*$. It increases strictly up to $c=2\kappa b$, where it is positive, and for larger $c$ both terms of~\eqref{eq:Fopen} are positive. Hence there is exactly one zero $c_0$, $F<0$ exactly for $c_*<c<c_0$, and $\mathcal L$ maps this interval onto $(L_*,\infty)$. It remains to show that $F(c)<0$ implies states of lower energy for the period $L=\mathcal L(c)$.
+
+\paragraph{The curve.} Measure heights from the original line and divide $F_C$ by $p_0/|\Bo|$ there. The integrand becomes
+\begin{equation}\label{eq:norm}
+\frac{J^{1-\gamma}-1}{\gamma-1}+(1+b)(z-1)+(1+b)e^{-z}J+\frac{b\,|\X'|^2}J-b .
+\end{equation}
+Consider two vertical legs above the height $Z_1$, with $J=p_c^{-1/\gamma}$ and $|\X'|=J(\beta/b)^{1/2}$. Then $\dd l=p_c^{1/\gamma}(b/\beta)^{1/2}\dd Z$, and the gas of the two legs uses up the length $\mathcal L(c)$ of the original line. (The pressure $p_c$ is the hydrostatic pressure of the gas on its isentrope, and the tube is in pressure balance; that makes the curve a good one but is not needed.) Since $p_c^\kappa=1+c-\kappa(1+b)Z$ and $(1+b)e^{-Z}=\beta+p_c$, \eqref{eq:norm} times $\dd l$ is
+\begin{equation}
+\Big(\frac b\beta\Big)^{1/2}\Big[\Big(\frac c\kappa-2b\Big)p_c^{1/\gamma}+2\beta\Big]\dd Z,
+\end{equation}
+which is the integrand of $\frac12F(c)$ below the height $Z_e$ where $p_c$ vanishes. Above $Z_e$ the integrand of $\frac12F(c)$ is $2\sqrt{b\beta}=2Ke^{-Z/2}$ with $K=\sqrt{b(1+b)}$.
+
+At $Z_e$ the density tends to zero and $J$ is unbounded. So we stop the gas at a height $Z_e-\delta$ with small $\delta>0$. The labels above it are a small part $r(\delta)\to0$ of the length $\mathcal L(c)$. We give them, in fixed proportions, to the empty upper parts of the curve: the legs between $Z_e-\delta$ and a height $T>Z_e$, and a horizontal crossing of length $\mathcal L(c)$ that joins them at the height $T$. On each of these three pieces we take constant speed and $J=|\X'|\sqrt{b/(1+b)}\,e^{z/2}$, so that
+\begin{equation}
+(1+b)e^{-z}J+\frac{b|\X'|^2}J=2K|\X'|e^{-z/2}
+\end{equation}
+exactly. The integral of this term does not depend on the labels: it is $4K\int e^{-Z/2}\dd Z$ for the two legs and $2K\mathcal L(c)e^{-T/2}$ for the crossing. The other terms of~\eqref{eq:norm} are bounded for fixed $c$ and $T$, because $J$ is large, and contribute $O(r)$. So, as $\delta\to0$, the energy of the whole curve tends to
+\begin{equation}
+F(c)-8Ke^{-T/2}+2K\mathcal L(c)e^{-T/2}.
+\end{equation}
+If $F(c)<0$, choose $T$ large, then $\delta$ small. The curve advances by exactly one period $\mathcal L(c)$, $J$ is bounded and bounded away from zero, and the corners can be smoothed. Points with $\X'=0$ and folds are allowed in test curves; Step 1 of Appendix~\ref{app:ribbon} turns them into a graph. The curve stays above the lower plate because $Z_1>Z_*$. Theorem~\ref{thm:C}, applied in a layer that is high enough, gives the states of lower energy; the maps constructed in Appendix~\ref{app:ribbon} are the identity near its plates, because the line and the curve lie in the interior, and can be continued by the identity.
+
+\paragraph{Fixed temperature.} For $\gamma=1$, $p_c=e^{c-(1+b)Z}$ and $Z_1=(c-\ln(1+b))/b$. With $\Pi=(1+b)e^{-Z_1}$ and $x=Z-Z_1$ one has $p_c=\Pi e^{-(1+b)x}$ and $\beta=\Pi e^{-x}(1-e^{-bx})$, which gives $\mathcal L=2(\Pi/b)^{1/2}\,\mathrm B(1+\frac1{2b},\frac12)$ and $\int\beta^{1/2}\dd Z=\Pi^{1/2}b^{-1}\,\mathrm B(\frac1{2b},\frac32)=\Pi^{1/2}\,\mathrm B(1+\frac1{2b},\frac12)$. The integrand is $(b/\beta)^{1/2}[(c-2b)p_c+2\beta]$, so $F=(c-2b)\mathcal L+4\sqrt b\int\beta^{1/2}\dd Z=c\mathcal L$. The zero is $c_0=0$, where $\Pi=(1+b)^{(1+b)/b}$, which is~\eqref{eq:Lone}; for $c<0$, $\mathcal L$ is larger and $F<0$. Now the gas has no upper end. We stop it at the height $T$ and give the labels above, of order $e^{-(b+1/2)T}$, to the crossing; the term $-\ln J$ is of order $T$ there and contributes nothing in the limit. The line must lie more than $-Z_1$ above the lower plate. \qed
+
+\section{Proof of Proposition~\ref{prop:counter}}\label{app:counter}
+
+Since $-(\partial_y^2+\partial_z^2)\psi=2\psi$, the field is divergence-free and $\nabla\times\Bo=\sqrt2\,\Bo$. The first term of $\psi$ gives a field of constant strength $\sqrt2$, the second one of strength at most $1/\sqrt2$, so $\Bo\ne0$. The field is tangent to $z=0$ and $z=\pi$. On the other four faces its normal component is non-zero on a dense set, so admissible maps fix these faces. The function $\psi$ is constant on field lines. Lines with $\psi\neq0$ move in $x$ at constant speed and end on walls; lines with $\psi=0$ lie on regular curves of a plane, and close or end on walls.
+
+\paragraph{A line that can lower its energy.} The line $C=\{y=0,\ z=\pi/2\}$ is straight, with $|\Bo|^2=\frac92$. In the plane $z=\pi/2$, $|\Bo|^2=\frac94+2\cos y+\frac14\cos^2y=\frac92-\frac54y^2+O(y^4)$. For the curve $y=Y(x)=\eps\sin(x/2)$ with $J=1$,
+\begin{equation}
+F_C=\frac1{3\sqrt2}\int_0^{2\pi}\Big[\frac92\,Y'^2-\frac54\,Y^2+O(Y^4)\Big]\dd x=-\frac{\pi\eps^2}{24\sqrt2}+O(\eps^4)<0 .
+\end{equation}
+
+\paragraph{The plasma cannot.} The gas energy does not decrease, as in the proof of Theorem~\ref{thm:short}, so only the magnetic energy matters. Let $\B$ be the field after an admissible map $\X$, $\mathbf d=\B-\Bo$ and $\mathbf A=\Bo/\sqrt2$, so that $\nabla\times\mathbf A=\Bo$. Transport $\mathbf A$ as a one-form with $\X$; the result $\tilde{\mathbf A}$ satisfies $\nabla\times\tilde{\mathbf A}=\B$ and $\int\tilde{\mathbf A}\cdot\B=\int\mathbf A\cdot\Bo$. On the four fixed faces $\tilde{\mathbf A}-\mathbf A$ has no tangential part. On $z=0$ and $z=\pi$ its tangential part is curl-free, because $B_z=0$ there, so it is the gradient of a function that can be chosen to vanish on the edges. Extend the two functions into the box, linearly in $z$, and subtract the gradient of the extension. This does not change the integral, since the extension vanishes where $\B$ crosses the wall. The result is a potential $\mathbf a$ with $\nabla\times\mathbf a=\mathbf d$, tangential part zero on all faces, and
+\begin{equation}
+2\int\mathbf A\cdot\mathbf d+\int\mathbf a\cdot\mathbf d=0 .
+\end{equation}
+Therefore
+\begin{equation}
+\int|\B|^2-\int|\Bo|^2=\int|\mathbf d|^2+2\sqrt2\int\mathbf A\cdot\mathbf d=\int|\mathbf d|^2-\sqrt2\int\mathbf a\cdot\nabla\times\mathbf a .
+\end{equation}
+It remains to show $\sqrt2\,|\int\mathbf a\cdot\nabla\times\mathbf a|\le\int|\nabla\times\mathbf a|^2$. Continue $\mathbf a$ periodically in $x$ and $y$ with period $2\pi$; the vanishing tangential parts ensure that the curl has no surface term. For a Fourier mode with horizontal wave vector $\mathbf k\neq0$, $k=|\mathbf k|\ge1$, let $(a_1,a_2,a_3)$ be the components along $\mathbf k$, horizontally across it, and vertical, and let $r=a_1'-ika_3$. The curl is $(-a_2',r,ika_2)$, the mode contributes $2\operatorname{Re}\int\bar a_2r\dd z$ to $\int\mathbf a\cdot\nabla\times\mathbf a$, and because $a_2=0$ at $z=0,\pi$,
+\begin{equation}
+\int\big(|a_2'|^2+k^2|a_2|^2+|r|^2\big)\dd z\ \ge\ \int\big((1+k^2)|a_2|^2+|r|^2\big)\dd z\ \ge\ 2\sqrt2\,\Big|\int\bar a_2r\dd z\Big| .
+\end{equation}
+For $\mathbf k=0$ the horizontal part of $\mathbf a$ vanishes at both ends, so it can be continued periodically in $z$ with period $\pi$. Its mean can be subtracted in $\int\mathbf a\cdot\nabla\times\mathbf a$, and Wirtinger's inequality on an interval of length $\pi$ gives the bound with the constant $\frac12$ in place of $1/\sqrt2$. The use of helicity for linear force-free fields goes back to Woltjer~\cite{Woltjer1958}. Berger~\cite{Berger1985} gave the identity for changes of any size and concluded that the field is a minimum if $\lambda$ in $\nabla\times\Bo=\lambda\Bo$ lies below the lowest eigenvalue; the estimate above verifies this for our box. That $\int|\nabla\times\mathbf a|^2\ge\lambda\int\mathbf a\cdot\nabla\times\mathbf a$ for all such $\mathbf a$ is sufficient for nonlinear stability was also stated by Tasso~\cite{Tasso1992}. \qed
+
+\section{Proof of Proposition~\ref{prop:thin}}\label{app:thin}
+
+By reflection we may assume $q\ge0$. Let $\B$ be the field after an ideal motion that fixes the ends of the cylinder, $\mathbf b=\B-\Bo$, and $\|\cdot\|$ the norm of $L^2(D)$. The field $\mathbf b$ is tangent to all walls, so it stays divergence-free when it is extended by zero, and the Biot--Savart integral gives $\mathbf b=\nabla\times\mathbf a$. The points of $D$ are less than $2R$ apart across the axis, and $\frac1{4\pi}|\mathbf x|^{-2}$ integrated over an infinite cylinder of radius $2R$ is $\pi R$. The kernel is symmetric, so by Schur's test $\|\mathbf a\|\le\pi R\|\mathbf b\|$. Let $\mathbf A_0$ and $\mathbf A$ be vector potentials of $\Bo$ and $\B$. The relative helicity~\cite{BergerField1984}, in the form of Finn and Antonsen~\cite{FinnAntonsen1985}, $\int(\mathbf A+\mathbf A_0)\cdot(\B-\Bo)\dd\mathbf x$ does not depend on their gauge, because $\mathbf b\cdot\mathbf n=0$ on all walls. It is zero at the start. During the motion with velocity $\mathbf u$, $\partial_t\B=\nabla\times(\mathbf u\times\B)$, and we may take $\partial_t\mathbf A=\mathbf u\times\B$. The derivative of the relative helicity is then $2\int(\mathbf u\times\B)\cdot\B\dd\mathbf x=0$; the boundary term vanishes because $\mathbf u=0$ at the two ends, while on the side wall $\mathbf u$ and $\B$ are both tangent, so that $\mathbf u\times\B$ is normal to it. So the relative helicity stays zero, and with $\mathbf A=\mathbf A_0+\mathbf a$ this means
+\begin{equation}
+2\int\mathbf A_0\cdot\mathbf b+\int\mathbf a\cdot\mathbf b=0 .
+\end{equation}
+With $\boldsymbol\beta=\Bo-2q\mathbf A_0$,
+\begin{equation}\label{eq:thin1}
+\int|\B|^2-\int|\Bo|^2=\|\mathbf b\|^2-2q\int\mathbf a\cdot\mathbf b+2\int\boldsymbol\beta\cdot\mathbf b .
+\end{equation}
+For the field~\eqref{eq:GH}, $\nabla\times\Bo=\alpha\Bo$ with $\alpha=2q/(1+q^2r^2)$, so $\nabla\times\boldsymbol\beta=(\alpha-2q)\Bo$. In terms of the label $U=e^{-iqz}u$, which is constant on the lines of $\Bo$, the flux of $\nabla\times\boldsymbol\beta$ through a surface element is $(\alpha-2q)B_z\dd U_1\dd U_2$, and $|(\alpha-2q)B_z|\le M=2qB_c\eps^2$.
+
+Every line of $\B$ is the image under $\X$ of a line of $\Bo$, so it runs from the bottom to the top, and these lines fill the cylinder. Follow one with the parameter $t$, $\dd t=\dd l/|\B|$. On it $U$ starts at some $U_0$ and returns to $U_0$. Let $g=U-U_0$. Since $\Bo\cdot\nabla U=0$, $g'=\mathbf b\cdot\nabla U$ and $|g'|\le K|\mathbf b|$. The surface $(t,\sigma)\mapsto(U_0+\sigma g(t),z(t))$, $0\le\sigma\le1$, joins the line of $\B$ to the line of $\Bo$ with label $U_0$, possibly retraced in parts, which does not change its line integral. It lies in the cylinder, and its area element in the plane of $U$ is at most $\sigma|g||g'|$, which gives $\frac12\int|g||g'|\dd t$. The surface may intersect itself; Stokes' theorem is used on the rectangle of the parameters $(t,\sigma)$. With integration over the flux it gives
+\begin{equation}
+\Big|2\int\boldsymbol\beta\cdot\mathbf b\Big|\le M\int_D|g||g'|\dd\mathbf x\le MK\|g\|\|\mathbf b\| .
+\end{equation}
+Finally, $\big((z-\frac L2)|g|^2\big)'$ integrates to zero along every line, so $\int B_z^{\rm new}|g|^2\le L\int|g||g'|$, where $B_z^{\rm new}\ge m-|\mathbf b|$ with $m=\min B_z=B_c/K^2$. With $|g|\le2R$ this gives $m\|g\|\le(LK+2R)\|\mathbf b\|$. Altogether
+\begin{equation}
+\int|\B|^2-\int|\Bo|^2\ \ge\ \Big[1-2\pi qR-\frac{MK(LK+2R)}m\Big]\|\mathbf b\|^2 ,
+\end{equation}
+and the last term in the bracket equals $2\eps^2K^3(K\theta+2\eps)$. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}\small
+\bibitem{Bernstein1958} I. B. Bernstein, E. A. Frieman, M. D. Kruskal and R. M. Kulsrud, \emph{An energy principle for hydromagnetic stability problems}, Proc. R. Soc. Lond. A \textbf{244}, 17--40 (1958). doi:10.1098/rspa.1958.0023
+\bibitem{Cowley2003} S. C. Cowley, H. Wilson, O. Hurricane and B. Fong, \emph{Explosive instabilities: from solar flares to edge localized modes in tokamaks}, Plasma Phys. Control. Fusion \textbf{45}, A31--A38 (2003). doi:10.1088/0741-3335/45/12A/003
+\bibitem{Cowley2015} S. C. Cowley, B. Cowley, S. A. Henneberg and H. R. Wilson, \emph{Explosive instability and erupting flux tubes in a magnetized plasma}, Proc. R. Soc. A \textbf{471}, 20140913 (2015). doi:10.1098/rspa.2014.0913
+\bibitem{Ham2016} C. J. Ham, S. C. Cowley, G. Brochard and H. R. Wilson, \emph{Nonlinear stability and saturation of ballooning modes in tokamaks}, Phys. Rev. Lett. \textbf{116}, 235001 (2016). doi:10.1103/PhysRevLett.116.235001
+\bibitem{Newcomb1962} W. A. Newcomb, \emph{Lagrangian and Hamiltonian methods in magnetohydrodynamics}, Nucl. Fusion Suppl. Part 2, 451--463 (1962).
+\bibitem{PfirschSudan1993} D. Pfirsch and R. N. Sudan, \emph{Nonlinear ideal magnetohydrodynamics instabilities}, Phys. Fluids B \textbf{5}, 2052--2061 (1993). doi:10.1063/1.860792
+\bibitem{Hosking2025} D. N. Hosking, D. Wasserman and S. C. Cowley, \emph{Metastability of stratified magnetohydrostatic equilibria and their relaxation}, J. Plasma Phys. \textbf{91}, E35 (2025). doi:10.1017/S0022377824001521
+\bibitem{Aly2012} J.-J. Aly, \emph{Nonlinear stability of a class of magnetostatic equilibria with an application to solar prominences}, Astrophys. J. \textbf{746}, 52 (2012). doi:10.1088/0004-637X/746/1/52
+\bibitem{FanZhou2026} K. Fan and Y. Zhou, \emph{Available energy and ground states of convective hydrodynamic and hydromagnetic instabilities}, Phys. Rev. Lett. \textbf{137}, 185101 (2026). doi:10.1103/bp24-s332
+\bibitem{Holm1985} D. D. Holm, J. E. Marsden, T. Ratiu and A. Weinstein, \emph{Nonlinear stability of fluid and plasma equilibria}, Phys. Rep. \textbf{123}, 1--116 (1985). doi:10.1016/0370-1573(85)90028-6
+\bibitem{Andreussi2013} T. Andreussi, P. J. Morrison and F. Pegoraro, \emph{Hamiltonian magnetohydrodynamics: Lagrangian, Eulerian, and dynamically accessible stability---Theory}, Phys. Plasmas \textbf{20}, 092104 (2013). doi:10.1063/1.4819779
+\bibitem{Newcomb1961} W. A. Newcomb, \emph{Convective instability induced by gravity in a plasma with a frozen-in magnetic field}, Phys. Fluids \textbf{4}, 391--396 (1961). doi:10.1063/1.1706342
+\bibitem{GoughTayler1966} D. O. Gough and R. J. Tayler, \emph{The influence of a magnetic field on Schwarzschild's criterion for convective instability in an ideally conducting fluid}, Mon. Not. R. Astron. Soc. \textbf{133}, 85--98 (1966). doi:10.1093/mnras/133.1.85
+\bibitem{Parker1966} E. N. Parker, \emph{The dynamical state of the interstellar gas and field}, Astrophys. J. \textbf{145}, 811 (1966). doi:10.1086/148828
+\bibitem{Mouschovias1974} T. Ch. Mouschovias, \emph{Static equilibria of the interstellar gas in the presence of magnetic and gravitational fields: large-scale condensations}, Astrophys. J. \textbf{192}, 37--49 (1974). doi:10.1086/153032
+\bibitem{Christodoulou2003} D. M. Christodoulou, J. Contopoulos and D. Kazanas, \emph{Interchange method in compressible magnetized Couette flow: magnetorotational and magnetoconvective instabilities}, Astrophys. J. \textbf{586}, 372--383 (2003). doi:10.1086/367615
+\bibitem{MorenoInsertis1989} F. Moreno-Insertis and H. C. Spruit, \emph{Stability of sunspots to convective motions. I. Adiabatic instability}, Astrophys. J. \textbf{342}, 1158 (1989). doi:10.1086/167673
+\bibitem{BerkowitzGradRubin1958} J. Berkowitz, H. Grad and H. Rubin, \emph{Magnetohydrodynamic stability}, in: Proceedings of the Second United Nations International Conference on the Peaceful Uses of Atomic Energy (Geneva, 1958), Vol. 31, P/376, pp. 177--189.
+\bibitem{Parker1991} E. N. Parker, \emph{The optical analogy for vector fields}, Phys. Fluids B \textbf{3}, 2652--2659 (1991). doi:10.1063/1.859977
+\bibitem{Aly2014} J.-J. Aly, \emph{Lower and upper bounds on the energy of braided magnetic fields}, J. Phys. Conf. Ser. \textbf{544}, 012003 (2014). doi:10.1088/1742-6596/544/1/012003
+\bibitem{Carlier2008} G. Carlier, C. Jimenez and F. Santambrogio, \emph{Optimal transportation with traffic congestion and Wardrop equilibria}, SIAM J. Control Optim. \textbf{47}, 1330--1350 (2008). doi:10.1137/060672832
+\bibitem{ChernGross} A. Chern and O. Gross, \emph{Force-free fields are conformally geodesic}, SIAM J. Appl. Algebra Geom. \textbf{8}, 1001--1022 (2024). doi:10.1137/23M1583211
+\bibitem{GoldHoyle1960} T. Gold and F. Hoyle, \emph{On the origin of solar flares}, Mon. Not. R. Astron. Soc. \textbf{120}, 89--105 (1960). doi:10.1093/mnras/120.2.89
+\bibitem{HoodPriest1981} A. W. Hood and E. R. Priest, \emph{Critical conditions for magnetic instabilities in force-free coronal loops}, Geophys. Astrophys. Fluid Dyn. \textbf{17}, 297--318 (1981). doi:10.1080/03091928108243687
+\bibitem{Mikic1990} Z. Miki\'c, D. D. Schnack and G. Van Hoven, \emph{Dynamical evolution of twisted magnetic flux tubes. I. Equilibrium and linear stability}, Astrophys. J. \textbf{361}, 690 (1990). doi:10.1086/169232
+\bibitem{Aschwanden2018} M. J. Aschwanden and A. A. van Ballegooijen, \emph{The minimum energy principle applied to Parker's coronal braiding and nanoflaring scenario}, arXiv:1808.05269 (2018).
+\bibitem{YeatesHornig2014} A. R. Yeates and G. Hornig, \emph{A complete topological invariant for braided magnetic fields}, J. Phys. Conf. Ser. \textbf{544}, 012002 (2014). doi:10.1088/1742-6596/544/1/012002
+\bibitem{Moffatt1985} H. K. Moffatt, \emph{Magnetostatic equilibria and analogous Euler flows of arbitrarily complex topology. Part 1. Fundamentals}, J. Fluid Mech. \textbf{159}, 359--378 (1985). doi:10.1017/S0022112085003251
+\bibitem{Brenier1989} Y. Brenier, \emph{The least action principle and the related concept of generalized flows for incompressible perfect fluids}, J. Amer. Math. Soc. \textbf{2}, 225--255 (1989). doi:10.1090/S0894-0347-1989-0969419-8
+\bibitem{Ghoussoub2021} N. Ghoussoub, Y.-H. Kim, H. Lavenant and A. Z. Palmer, \emph{Hidden convexity in a problem of nonlinear elasticity}, SIAM J. Math. Anal. \textbf{53}, 1070--1087 (2021). doi:10.1137/20M1333377
+\bibitem{Rempel2011} M. Rempel and R. Schlichenmaier, \emph{Sunspot modeling: from simplified models to radiative MHD simulations}, Living Rev. Sol. Phys. \textbf{8}, 3 (2011). doi:10.12942/lrsp-2011-3
+\bibitem{Zhou2014} Y. Zhou, H. Qin, J. W. Burby and A. Bhattacharjee, \emph{Variational integration for ideal magnetohydrodynamics with built-in advection equations}, Phys. Plasmas \textbf{21}, 102109 (2014). doi:10.1063/1.4897372
+\bibitem{Johansson2017} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66}, 1281--1292 (2017). doi:10.1109/TC.2017.2690633
+\bibitem{Johansson2018} F. Johansson, \emph{Numerical integration in arbitrary-precision ball arithmetic}, in: Mathematical Software -- ICMS 2018, Lecture Notes in Computer Science, pp. 255--263 (2018). doi:\nolinkurl{10.1007/978-3-319-96418-8_30}
+\bibitem{Hirsch1976} M. W. Hirsch, \emph{Differential Topology}, Graduate Texts in Mathematics \textbf{33}, Springer, New York (1976), Chapter 8. doi:10.1007/978-1-4684-9449-5
+\bibitem{Woltjer1958} L. Woltjer, \emph{A theorem on force-free magnetic fields}, Proc. Natl. Acad. Sci. USA \textbf{44}, 489--491 (1958). doi:10.1073/pnas.44.6.489
+\bibitem{BergerField1984} M. A. Berger and G. B. Field, \emph{The topological properties of magnetic helicity}, J. Fluid Mech. \textbf{147}, 133--148 (1984). doi:10.1017/S0022112084002019
+\bibitem{FinnAntonsen1985} J. M. Finn and T. M. Antonsen, \emph{Magnetic helicity: what is it and what is it good for?}, Comments Plasma Phys. Control. Fusion \textbf{9}, 111--126 (1985).
+\bibitem{Tasso1992} H. Tasso, \emph{Nonlinear stability and simplified versions}, in: Annual Report 1992, Max-Planck-Institut f\"ur Plasmaphysik, Garching, Sec.~1.3, p.~151 (1993).
+\bibitem{Berger1985} M. A. Berger, \emph{Structure and stability of constant-alpha force-free fields}, Astrophys. J. Suppl. Ser. \textbf{59}, 433 (1985). doi:10.1086/191079
+\end{thebibliography}
+\end{document}

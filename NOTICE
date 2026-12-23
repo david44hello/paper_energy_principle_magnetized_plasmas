@@ -1,0 +1,5 @@
+Copyright (C) Dave Goel 2026--now.
+
+The file lean/PlasmaEnergy/ParameterIntegral.lean is adapted from https://github.com/openai/math
+(lean/OAI/Geometry/SurfaceImmersion/Correction/SmoothParameterIntegral.lean), which is licensed under the
+Apache License 2.0. The module header, the names and the last theorem were changed or added.

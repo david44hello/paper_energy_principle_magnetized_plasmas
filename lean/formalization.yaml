@@ -1,0 +1,360 @@
+version: v0.4
+project:
+  name: >-
+    An energy principle for magnetized plasmas at any amplitude
+  description: >-
+    Twenty-nine compared theorems on ideal magnetohydrodynamics. A plasma at rest fills a region
+    with rigid, perfectly conducting walls, and is displaced by a map of the region onto itself that
+    conserves mass, entropy and magnetic flux and can be reached from the identity through a smooth
+    family of such maps. The theorems say when no such map of any size can lower the potential
+    energy. (1) Let the region be bounded, or have a bounded cell if it is periodic, and let almost
+    every point lie on a field line that closes or ends on walls that hold it. Then the change of
+    the energy is a sum over the single lines. If, moreover, no single line can lower its energy in
+    the undisturbed total pressure, the equilibrium is an absolute minimum. Under the same
+    conditions on region and lines, the energy that can be released is at most the integral of what
+    the single lines can release. (2) In a layer whose total pressure, density and potential depend
+    on the height only, with a vertical field that the plates hold or a horizontal field of one
+    direction, this condition is also necessary. Where it fails, lower states can be reached over
+    arbitrarily small energy barriers. (3) For an ideal gas in constant gravity and a horizontal
+    field, a test on all pairs of heights makes a layer an absolute minimum for all periods. Where
+    the test fails, in a field of one direction, there are lower states for every sufficiently long
+    period along the field. For the isothermal atmosphere, in which the ratio b of magnetic to gas
+    pressure is constant, this gives the critical thickness. This atmosphere is linearly stable for
+    gamma >= 1 + b, and there is a length such that for every longer period of the field lines ideal
+    motion can bring it, without an upper plate, to a state of lower energy. (4) An example of
+    convection in a vertical field is linearly stable for B^2 >= 47/20, has lower states for B^2 <=
+    141/40, and is an absolute minimum for B^2 >= 13/2. (5) For curved and sheared fields: an
+    identity for the energy with a test on pairs of points, for an ideal gas and for an
+    incompressible fluid; the least magnetic energy of a field each of whose lines is a shortest
+    path, for the length weighted with the field strength, among the paths that can be deformed into
+    it, and an absolute minimum for a plasma of uniform pressure with such a field; the same two
+    statements for every force-free rope whose twist does not increase with the radius and is at
+    most half a turn on the axis; half a turn as the sharp limit for the flux rope of Gold and
+    Hoyle; a bound for thin ropes with any number of turns; a bound by the travel time of Alfven
+    waves, for an incompressible fluid and for an ideal gas at sufficiently high pressure; and a box
+    in which a single line could lower its energy but the plasma cannot. No outside result is a
+    hypothesis.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, physics.plasm-ph]
+  msc2020: [76W05, 76E25, 35Q35, 85A30]
+sources:
+- title: "An Energy Principle for Magnetized Plasmas at Any Amplitude"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25539583"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25539583
+  relationship: formalizes
+  note: >-
+    Preprint, December 22, 2026. Section, theorem and equation numbers are those of version 1. The
+    formalization covers equation (6), the linear stability of the isothermal atmosphere (Section
+    4.2), Theorems 2, 3, 4, 11, 12, 13 and 16, Corollaries 6 and 17, and Propositions 7, 8, 10, 15
+    and 18.
+related_formalizations:
+- id: https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2
+  relationship: builds-on
+  note: >-
+    A public Lean library, Apache License 2.0. PlasmaEnergy/ParameterIntegral.lean is adapted from its file
+    lean/OAI/Geometry/SurfaceImmersion/Correction/SmoothParameterIntegral.lean, on the smooth dependence of an
+    integral over a fixed interval on parameters. The module header and the names were changed and the last theorem
+    was added. The compared statements do not use it.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    An energy principle for magnetized plasmas at any amplitude
+  abstract: >-
+    Machine-checked proofs of a criterion for the stability of magnetized plasmas against ideal
+    displacements of any size, by the energies of single field lines, with its exact form for
+    straight fields, applications to atmospheres and convection, and the theorem that a force-free
+    flux rope in a cylinder, held at both ends, has the least magnetic energy among all fields with
+    the same connections if the size of its twist does not increase outward and is at most half a
+    turn.
+status:
+  scope: >-
+    The twenty-nine compared theorems state equation (6), the linear stability of Section 4.2,
+    Theorems 2, 3, 4, 11, 12, 13 and 16, Corollaries 6 and 17, and Propositions 7, 8, 10, 15 and 18.
+    No cited result is a hypothesis. Not formalized are Lemma 9 in general (Lean carries out its argument for
+    the function S of Proposition 10), Remark 5 on parallel tubes, the equivalence of linear stability and the
+    second variation of F_C in Section 3, Newcomb's criterion for neighbouring heights in a general atmosphere
+    (Section 4.1), linear instability for gamma < 1 + b and the critical length of linear theory (14), the
+    formula for a fixed temperature (17), the threshold (21), the example (36), that every field which ideal
+    motion can reach has the same connections (Section 6.2), the rope of Section 6.3 that is continued by a
+    potential field, the tables, the figures, the simulations of Section 5 and the physical discussion.
+    RegistryChallenge.lean has twenty-nine open proofs, one for
+    each compared theorem. No other file has open proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Smooth up to the walls means smooth on an open neighbourhood of the closed region. A periodic
+    region is given by its lift to three-dimensional space with the group of its periods and one
+    cell. The integral over the magnetic flux in equation (6) and Theorem 2 is written as an
+    integral over the volume. The first part of Theorem 12 names the regularity of the wall: a
+    continuously differentiable surface up to countably many curves. In Theorem 12 the condition
+    that almost every line of the compared field ends at the same footpoint is stated for almost
+    every point of the region in place of almost every footpoint, which is the same because volume
+    is flux times time along the lines. In Proposition 7 the height of the original line is not
+    named, because the half space contains lines at every height. The formula for a gas of fixed
+    temperature, the tables and the simulations are not formalized. WHAT_TO_READ.md lists the places
+    where a proof differs from the paper.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  statements:
+  - source: "Equation (6)"
+    lean: PlasmaEnergy.energy_sub_eq_sum_lines
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      A plasma in equilibrium in a region with a bounded cell, almost every point of which lies on a
+      field line that closes or ends on held walls. For every admissible map the change of the
+      energy is the sum over the flux of the energies F_C of the single lines under this map. The
+      sum is written as an integral over the volume of F_C divided by the time T of the line.
+  - source: "Theorem 2 (criterion)"
+    lean: PlasmaEnergy.isMinimum_of_lineStable
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      A plasma in equilibrium in a region with a bounded cell. If almost every point lies on a field
+      line that closes or ends on held walls, and no admitted curve with a function J > 0 lowers the
+      energy F_C of a single line, the equilibrium is an absolute minimum among all admissible maps.
+  - source: "Theorem 2 (bound for the release)"
+    lean: PlasmaEnergy.energy_release_le
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Under the same conditions on region and lines, the energy that an admissible map can release
+      is at most the upper integral of sup(-F_C) over the flux. The flux integral is written as an
+      integral over the volume of sup(-F_C) divided by the time T of the line.
+  - source: "Theorem 3"
+    lean: PlasmaEnergy.straight_field_criterion
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Vertical field, directed upwards, between two plates that hold it, or horizontal field along
+      the first axis in a layer with periods where nothing is held; total pressure, density and
+      potential depend on the height only. The equilibrium is an absolute minimum if and only if no
+      admitted curve lowers the energy of a single line. If one does, there is for every eps > 0 a
+      motion to a state of lower energy whose energy never exceeds that of the equilibrium by more
+      than eps.
+  - source: "Theorem 4 (a)"
+    lean: PlasmaEnergy.stratified_isMinimum
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Ideal gas, gamma > 1, constant gravity, horizontal field whose strength and direction may
+      change with height. If p_a(z) + B_0(a)^2/2 <= P_0(z) for all heights a and z, the layer is an
+      absolute minimum, for all periods.
+  - source: "Theorem 4 (b)"
+    lean: PlasmaEnergy.stratified_exists_lower
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The same gas and gravity, with a field along the first axis. If the condition of part (a)
+      fails for one pair of heights, there are admissible states of lower energy for every
+      sufficiently long period along the field.
+  - source: "Corollary 6"
+    lean: PlasmaEnergy.isothermal_isMinimum_iff
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The isothermal atmosphere of thickness H > 0, for an ideal gas with gamma > 1. It is an
+      absolute minimum for all periods if and only if H <= H_c, with H_c in the three cases of the
+      paper. The inequalities c > 1 and gamma_* > 1 + b are part of the statement.
+  - source: "Section 4.2 (linear stability)"
+    lean: PlasmaEnergy.isothermal_linearlyStable
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The isothermal atmosphere of thickness H > 0 with gamma >= 1 + b, for all horizontal periods:
+      the second derivative of the energy along a + eps xi(a) at eps = 0 exists and is not negative,
+      for all smooth periodic displacements xi that are horizontal at the plates. With Corollary 6:
+      a layer with 1 + b <= gamma and H > H_c is linearly stable at every wavelength, and still
+      there are periods for which it is not an absolute minimum.
+  - source: "Proposition 7 (functions)"
+    lean: PlasmaEnergy.drain_functions
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The functions of equation (16), for gamma > 1, b > 0 and c > c_*: Z_1 is the largest zero of
+      beta, beta is positive above it, and both integrals of (16) converge. The length decreases
+      strictly in c, from infinity at c_*, and F has exactly one zero.
+  - source: "Proposition 7 (lower states)"
+    lean: PlasmaEnergy.openAtmosphere_exists_lower
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The isothermal atmosphere without an upper plate, for an ideal gas with gamma > 1. If the
+      period of the field lines is larger than L_* = L(c_0), there is a motion that does not move
+      the points above some height and leads to a state of lower energy. The atmosphere contains
+      lines at every height, so the height of the line in the paper is not named.
+  - source: "Proposition 7 (last sentence)"
+    lean: PlasmaEnergy.openAtmosphere_long_lines
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For every gamma > 1 and b > 0 there is a length, which depends on gamma and b only, such that
+      for every longer period of the field lines a motion leads from the isothermal atmosphere
+      without an upper plate to a state of lower energy. The motion does not move the points above
+      some height.
+  - source: "Proposition 8 (linear stability)"
+    lean: PlasmaEnergy.convectionLayer_linearlyStable
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The layer with density 1, pressure 21 - 20 z, gravity 20 and gamma = 5/3. For B^2 >= 47/20 the
+      second derivative of the energy along a + eps xi(a) at eps = 0 exists and is not negative, for
+      all smooth displacements xi that vanish on the plates and for all horizontal periods.
+  - source: "Proposition 8 (lower states)"
+    lean: PlasmaEnergy.convectionLayer_exists_lower
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For B^2 <= 141/40 the same layer has admissible states of lower energy, for all horizontal
+      periods. 141/40 is 3/2 times 47/20.
+  - source: "Proposition 10"
+    lean: PlasmaEnergy.convectionLayer_isMinimum
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For B^2 >= 13/2 the layer is an absolute minimum, for all horizontal periods.
+  - source: "Theorem 11 (identity)"
+    lean: PlasmaEnergy.energy_sub_eq_pointwise
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The identity (34) for the energy of every admissible map, for an ideal gas with gamma > 1 in a
+      bounded region with uniform gravity or none.
+  - source: "Theorem 11 (test on pairs of points)"
+    lean: PlasmaEnergy.isMinimum_of_pointwise
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Condition (35) for all pairs of points of the region implies an absolute minimum.
+  - source: "Theorem 11 (incompressible fluid)"
+    lean: PlasmaEnergy.isIncompressibleMinimum_of_pointwise
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Incompressible fluid of uniform density: the total pressure lies above its tangent planes at
+      all pairs of points. Then the equilibrium is an absolute minimum among the admissible maps
+      with J = 1.
+  - source: "Theorem 11 (convex total pressure)"
+    lean: PlasmaEnergy.isIncompressibleMinimum_of_convexOn
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The same conclusion for this fluid if the region is convex and the total pressure is a convex
+      function.
+  - source: "Theorem 12 (least field)"
+    lean: PlasmaEnergy.isLeastField_of_isShortest
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      A bounded region with a piecewise smooth wall, in which almost every point lies on a field
+      line from wall to wall. If each such line is a shortest curve for the length int |B_0| dl
+      among the curves that can be deformed into it, B_0 has the least energy among all fields with
+      the same connections.
+  - source: "Theorem 12 (ideal motion)"
+    lean: PlasmaEnergy.isMinimum_of_isShortest
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      If in addition the gas pressure is uniform and there is no gravity, the equilibrium is an
+      absolute minimum. The statement does not need the piecewise smooth wall.
+  - source: "Theorem 13 (a) (least field)"
+    lean: PlasmaEnergy.rope_isLeastField_of_curl
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      A force-free rope, (curl B_0) x B_0 = 0, in a cylinder with ends that hold the lines. If
+      |theta(r)| does not increase with r and |theta(0)| <= pi, the field has the least energy among
+      all fields with the same connections.
+  - source: "Theorem 13 (a) (ideal motion)"
+    lean: PlasmaEnergy.rope_isMinimum
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      In a gas of uniform pressure and without gravity such a rope is an absolute minimum of the
+      potential energy.
+  - source: "Theorem 13 (b)"
+    lean: PlasmaEnergy.goldHoyle_isLeastField
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The field of Gold and Hoyle has the least energy among all fields with the same connections if
+      and only if |theta| <= pi.
+  - source: "Proposition 15"
+    lean: PlasmaEnergy.thinRope_magneticEnergy_le
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Under condition (44) no ideal motion of the field of Gold and Hoyle in a rigid cylinder lowers
+      the magnetic energy.
+  - source: "Theorem 16"
+    lean: PlasmaEnergy.isIncompressibleMinimum_of_travelTime
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Incompressible fluid of density 1 in a bounded region with uniform gravity or none, and a
+      number lambda >= 0 for which (45) holds. If almost every point lies on a field line between
+      held walls with travel time T, T sqrt(lambda) <= pi, the equilibrium is an absolute minimum
+      among the admissible maps with J = 1. For lambda = 0 this is no condition on T.
+  - source: "Corollary 17"
+    lean: PlasmaEnergy.isMinimum_of_travelTime
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      As in Theorem 16, with one bound tau for the travel times and tau sqrt(lambda) < pi, an ideal
+      gas with the same field and density 1 is an absolute minimum if a sufficiently large uniform
+      pressure is added.
+  - source: "Proposition 18 (field)"
+    lean: PlasmaEnergy.curl_testField
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The field of the box satisfies curl B_0 = sqrt(2) B_0 and vanishes nowhere.
+  - source: "Proposition 18 (line)"
+    lean: PlasmaEnergy.testBox_not_lineStable
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      There are a field line and an admitted curve with negative energy F_C.
+  - source: "Proposition 18 (minimum)"
+    lean: PlasmaEnergy.testBox_isMinimum
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The same equilibrium is an absolute minimum among all admissible maps.
+acknowledgements: >-
+  Uses Mathlib v4.35.0, in particular integral curves of vector fields, the change of variables in integrals, Fourier series,
+  convex functions and the calculus of derivatives in Euclidean space.

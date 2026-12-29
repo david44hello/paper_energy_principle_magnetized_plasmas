@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-29 01:50:34 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `cc6ea1b53dcbf467f7d47fc2f8fe5b868a9665e0f37ed9c8721e093efd840859`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-29 01:50:26 UTC** (signed by DigiCert, serial `0x41E7A39C5735A834C2EF9E30B07EFAA7`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-29 01:50 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #982094 at 2026-12-29 02:52:51 UTC** (block hash `000000000000000000006c4437e197af7028a8c4088a420e8c14b309840bde5b`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `cc6ea1b53dcbf467f7d47fc2f8fe5b868a9665e0f37ed9c8721e093efd840859`) at **`2026-12-29 01:50:26 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `energy_principle_magnetized_plasmas_v3.pdf.tsr` certifies `energy_principle_magnetized_plasmas_v3.pdf` (SHA-256 `dcf39b5b65538903765a0ddc3707bc10da8c889583fcaa4b42fb7c8412ada124`) at **`2026-12-29 01:50:26 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `cc6ea1b53dcbf467f7d47fc2f8fe5b868a9665e0f37ed9c8721e093efd840859`) — **Pending Bitcoin confirmation — submitted 2026-12-29 01:50 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `energy_principle_magnetized_plasmas_v3.pdf.ots` certifies `energy_principle_magnetized_plasmas_v3.pdf` (SHA-256 `dcf39b5b65538903765a0ddc3707bc10da8c889583fcaa4b42fb7c8412ada124`) — **Pending Bitcoin confirmation — submitted 2026-12-29 01:50 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `cc6ea1b53dcbf467f7d47fc2f8fe5b868a9665e0f37ed9c8721e093efd840859`) — **Confirmed in Bitcoin block #982094 at `2026-12-29 02:52:51 UTC`** (block `000000000000000000006c4437e197af7028a8c4088a420e8c14b309840bde5b`).
+- **OpenTimestamps (`.ots`):** `energy_principle_magnetized_plasmas_v3.pdf.ots` certifies `energy_principle_magnetized_plasmas_v3.pdf` (SHA-256 `dcf39b5b65538903765a0ddc3707bc10da8c889583fcaa4b42fb7c8412ada124`) — **Confirmed in Bitcoin block #982094 at `2026-12-29 02:52:51 UTC`** (block `000000000000000000006c4437e197af7028a8c4088a420e8c14b309840bde5b`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25734747
